@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Purchase Orders{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-0">Purchase Orders</h1>
+    <small class="text-muted">"Mark Received" calls <code>receive_purchase_order()</code>. Its UPDATE fires
+      trigger <code>trg_po_after_receive</code>, which adds the goods to stock.</small>
+  </div>
+  {# status filter -> GET /purchase-orders?status=PENDING #}
+  <div class="btn-group">
+    {% for s in ['ALL', 'PENDING', 'RECEIVED', 'CANCELLED'] %}
+      <a class="btn btn-sm {{ 'btn-dark' if status == s else 'btn-outline-dark' }}"
+         href="{{ url_for('purchase_orders', status=s) }}">{{ s.title() }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card"><div class="table-responsive">
+<table class="table table-sm table-hover mb-0">
+  <thead class="table-light">
+    <tr><th>PO #</th><th>Supplier</th><th>Warehouse</th><th>Ordered</th><th>Expected</th>
+        <th>Received</th><th class="num">Lines</th><th class="num">Value ₹</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for po in pos %}
+    <tr>
+      <td>{{ po.po_id }}</td>
+      <td>{{ po.supplier }}</td>
+      <td>{{ po.warehouse }}</td>
+      <td>{{ po.order_date }}</td>
+      <td>{{ po.expected_date }}</td>
+      <td>{{ po.received_date or '—' }}
+        {% if po.delay_days is not none and po.delay_days > 0 %}
+          <span class="badge text-bg-warning">{{ po.delay_days }} d late</span>
+        {% endif %}
+      </td>
+      <td class="num">{{ po.line_count }}</td>
+      <td class="num">{{ po.po_value|inr }}</td>
+      <td>
+        {% set colour = {'PENDING': 'warning', 'RECEIVED': 'success', 'CANCELLED': 'secondary'}[po.status] %}
+        <span class="badge text-bg-{{ colour }}">{{ po.status }}</span>
+      </td>
+      <td>
+        {% if po.status == 'PENDING' %}
+          <form method="post" action="{{ url_for('receive_po', po_id=po.po_id) }}"
+                onsubmit="return confirm('Mark PO #{{ po.po_id }} as received?');">
+            <button class="btn btn-sm btn-success text-nowrap">Mark Received</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="text-center text-muted py-4">No purchase orders with this status.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

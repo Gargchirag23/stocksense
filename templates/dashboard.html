@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Dashboard</h1>
+
+{# ---------- 4 KPI cards ---------- #}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card kpi-green h-100"><div class="card-body">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-value">₹{{ kpi.revenue | inr }}</div>
+      <small class="text-muted">SUM(quantity × unit_price) from so_item</small>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card h-100"><div class="card-body">
+      <div class="kpi-label">Stock Value (at cost)</div>
+      <div class="kpi-value">₹{{ kpi.stock_value | inr }}</div>
+      <small class="text-muted">from view v_current_stock</small>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a href="{{ url_for('low_stock') }}" class="text-decoration-none text-reset">
+    <div class="card kpi-card kpi-red h-100"><div class="card-body">
+      <div class="kpi-label">Low-Stock Items</div>
+      <div class="kpi-value">{{ kpi.low_stock }}</div>
+      <small class="text-muted">rows in view v_low_stock</small>
+    </div></div></a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a href="{{ url_for('purchase_orders', status='PENDING') }}" class="text-decoration-none text-reset">
+    <div class="card kpi-card kpi-orange h-100"><div class="card-body">
+      <div class="kpi-label">Pending Purchase Orders</div>
+      <div class="kpi-value">{{ kpi.pending_pos }}</div>
+      <small class="text-muted">status = 'PENDING'</small>
+    </div></div></a>
+  </div>
+</div>
+
+{# ---------- 3 charts ---------- #}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Monthly Sales (view v_monthly_sales)</h2>
+      <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Revenue Share by Category</h2>
+      <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6">Top 5 Products by Revenue (view v_product_sales)</h2>
+      <div class="chart-box"><canvas id="topChart"></canvas></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script>
+  // data passed from Flask (app.py -> dashboard()) as JSON
+  const data = {{ charts | tojson }};
+  const rupees = v => '₹' + Number(v).toLocaleString('en-IN');
+
+  // 1. line + bar chart: revenue and profit per month
+  new Chart(document.getElementById('monthlyChart'), {
+    data: {
+      labels: data.months,
+      datasets: [
+        { type: 'bar',  label: 'Revenue', data: data.month_revenue, backgroundColor: '#4e79a7', order: 2 },
+        { type: 'line', label: 'Profit',  data: data.month_profit,  borderColor: '#59a14f',
+          backgroundColor: '#59a14f', tension: 0.3, order: 1 }   // lower order = drawn on top
+      ]
+    },
+    options: { maintainAspectRatio: false,
+               scales: { y: { ticks: { callback: rupees } } },
+               plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + rupees(c.raw) } } } }
+  });
+
+  // 2. doughnut chart: category share
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: { labels: data.cat_labels,
+            datasets: [{ data: data.cat_values,
+                         backgroundColor: ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948','#b07aa1'] }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'right' },
+               tooltip: { callbacks: { label: c => c.label + ': ' + rupees(c.raw) } } } }
+  });
+
+  // 3. horizontal bar chart: top 5 products
+  new Chart(document.getElementById('topChart'), {
+    type: 'bar',
+    data: { labels: data.top_labels,
+            datasets: [{ label: 'Revenue', data: data.top_values, backgroundColor: '#f28e2b' }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false },
+               tooltip: { callbacks: { label: c => rupees(c.raw) } } },
+               scales: { x: { ticks: { callback: rupees } } } }
+  });
+</script>
+{% endblock %}

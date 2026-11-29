@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Low Stock{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Low Stock <span class="badge text-bg-danger">{{ items|length }}</span></h1>
+<p class="text-muted">Data comes straight from <code>SELECT * FROM v_low_stock</code>. That view is built on
+  <code>v_current_stock</code> and uses a correlated subquery to find the cheapest supplier.</p>
+
+<div class="card"><div class="table-responsive">
+<table class="table table-sm table-hover mb-0">
+  <thead class="table-light">
+    <tr><th>SKU</th><th>Product</th><th>Category</th><th class="num">In stock</th>
+        <th class="num">Reorder level</th><th style="width:160px">Level</th>
+        <th class="num">Suggested order</th><th>Preferred supplier</th><th>PO pending?</th></tr>
+  </thead>
+  <tbody>
+  {% for i in items %}
+    {% set pct = (100 * i.total_qty / i.reorder_level) if i.reorder_level else 0 %}
+    <tr>
+      <td><code>{{ i.sku }}</code></td>
+      <td>{{ i.product_name }}</td>
+      <td>{{ i.category }}</td>
+      <td class="num fw-semibold text-danger">{{ i.total_qty }}</td>
+      <td class="num">{{ i.reorder_level }}</td>
+      <td>
+        <div class="progress" style="height: 8px" title="{{ pct|round|int }}% of reorder level">
+          <div class="progress-bar {{ 'bg-danger' if pct < 40 else 'bg-warning' }}" style="width: {{ pct }}%"></div>
+        </div>
+      </td>
+      <td class="num">{{ i.suggested_order_qty }}</td>
+      <td>{{ i.preferred_supplier }}</td>
+      <td>
+        {% if i.pending_po_count > 0 %}<span class="badge text-bg-info">Yes ({{ i.pending_po_count }})</span>
+        {% else %}<span class="badge text-bg-danger">No – order now</span>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="text-center text-muted py-4">All products are above their reorder level 🎉</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

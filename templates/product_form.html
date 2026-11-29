@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+{# used for both Add (INSERT) and Edit (UPDATE); `product` is empty when adding #}
+{% set p = product or {} %}
+<div class="card" style="max-width: 720px"><div class="card-body">
+<form method="post">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">SKU *</label>
+      <input class="form-control" name="sku" required maxlength="20" value="{{ p.sku or '' }}" placeholder="CS-ANK-RED">
+      <div class="form-text">Must be unique (UNIQUE constraint)</div>
+    </div>
+    <div class="col-md-8">
+      <label class="form-label">Name *</label>
+      <input class="form-control" name="name" required maxlength="100" value="{{ p.name or '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Category *</label>
+      <select class="form-select" name="category_id" required>
+        {% for c in categories %}
+          <option value="{{ c.category_id }}" {{ 'selected' if (p.category_id|string) == (c.category_id|string) }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Unit *</label>
+      <input class="form-control" name="unit" required value="{{ p.unit or 'dozen pairs' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Cost price ₹ *</label>
+      <input class="form-control" type="number" step="0.01" name="cost_price" required value="{{ p.cost_price or '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Selling price ₹ *</label>
+      <input class="form-control" type="number" step="0.01" name="selling_price" required value="{{ p.selling_price or '' }}">
+      <div class="form-text">CHECK: must be ≥ cost price</div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Reorder level *</label>
+      <input class="form-control" type="number" name="reorder_level" required value="{{ p.reorder_level if p.reorder_level is defined else 20 }}">
+    </div>
+    <div class="col-12 form-check ms-1">
+      <input class="form-check-input" type="checkbox" name="is_active" id="active"
+             {{ 'checked' if (p.is_active is not defined or p.is_active in [1, True]) }}>
+      <label class="form-check-label" for="active">Active (shown in sales screen)</label>
+    </div>
+  </div>
+  <div class="mt-4">
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-link" href="{{ url_for('products') }}">Cancel</a>
+  </div>
+</form>
+</div></div>
+{% endblock %}

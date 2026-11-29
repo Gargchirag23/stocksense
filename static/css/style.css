@@ -1,0 +1,18 @@
+/* StockSense - a few small additions on top of Bootstrap */
+body { background: #f5f6f8; }
+
+.kpi-card { border: 0; border-left: 4px solid var(--bs-primary); }
+.kpi-card .kpi-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; }
+.kpi-card .kpi-value { font-size: 1.6rem; font-weight: 600; }
+.kpi-card.kpi-green  { border-left-color: var(--bs-success); }
+.kpi-card.kpi-orange { border-left-color: var(--bs-warning); }
+.kpi-card.kpi-red    { border-left-color: var(--bs-danger); }
+
+.card { box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.chart-box { position: relative; height: 300px; }
+
+.table-sm td, .table-sm th { vertical-align: middle; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+pre.sql { background: #1e1e2e; color: #e6e6e6; padding: 1rem; border-radius: .5rem;
+          font-size: .85rem; white-space: pre; overflow-x: auto; }
