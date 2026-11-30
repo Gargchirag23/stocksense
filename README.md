@@ -114,6 +114,10 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 
 ---
 
+## Demo video
+
+[docs/demo/StockSense_Demo.mp4](docs/demo/StockSense_Demo.mp4): an 84-second captioned walkthrough of every page (dashboard, CRUD and constraint errors, trigger + rollback, purchase order trigger, low-stock view, reports, SQL console).
+
 ## Screenshots
 
 **ER diagram**
