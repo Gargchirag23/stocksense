@@ -1,0 +1,123 @@
+-- StockSense - SQLite port of sql/01_schema.sql (runs in the browser with sql.js)
+-- Differences from MySQL are noted inline.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE category (
+    category_id  INTEGER PRIMARY KEY,                -- MySQL: INT AUTO_INCREMENT
+    name         VARCHAR(50)  NOT NULL UNIQUE,
+    description  VARCHAR(200)
+);
+
+CREATE TABLE product (
+    product_id     INTEGER PRIMARY KEY,
+    sku            VARCHAR(20)   NOT NULL UNIQUE,
+    name           VARCHAR(100)  NOT NULL,
+    category_id    INT           NOT NULL REFERENCES category(category_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    unit           VARCHAR(30)   NOT NULL DEFAULT 'dozen pairs',
+    cost_price     DECIMAL(10,2) NOT NULL CHECK (cost_price > 0),
+    selling_price  DECIMAL(10,2) NOT NULL,
+    reorder_level  INT           NOT NULL DEFAULT 20 CHECK (reorder_level >= 0),
+    is_active      BOOLEAN       NOT NULL DEFAULT 1,
+    CONSTRAINT chk_product_price CHECK (selling_price >= cost_price)
+);
+
+CREATE TABLE supplier (
+    supplier_id  INTEGER PRIMARY KEY,
+    name         VARCHAR(100) NOT NULL,
+    gstin        CHAR(15)     NOT NULL UNIQUE,
+    city         VARCHAR(50)  NOT NULL,
+    state        VARCHAR(50)  NOT NULL,
+    phone        VARCHAR(15)  NOT NULL,
+    email        VARCHAR(100),
+    -- MySQL uses REGEXP_LIKE; SQLite uses GLOB (case-sensitive pattern)
+    CONSTRAINT chk_supplier_gstin CHECK (gstin GLOB '[0-9][0-9][A-Z][A-Z][A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9][A-Z][1-9A-Z]Z[0-9A-Z]')
+);
+
+CREATE TABLE product_supplier (
+    product_id      INT NOT NULL REFERENCES product(product_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    supplier_id     INT NOT NULL REFERENCES supplier(supplier_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    supply_price    DECIMAL(10,2) NOT NULL CHECK (supply_price > 0),
+    lead_time_days  INT NOT NULL DEFAULT 7 CHECK (lead_time_days BETWEEN 1 AND 60),
+    PRIMARY KEY (product_id, supplier_id)
+);
+
+CREATE TABLE warehouse (
+    warehouse_id  INTEGER PRIMARY KEY,
+    name          VARCHAR(60) NOT NULL UNIQUE,
+    city          VARCHAR(50) NOT NULL,
+    capacity      INT NOT NULL CHECK (capacity > 0)
+);
+
+CREATE TABLE stock (
+    product_id    INT NOT NULL REFERENCES product(product_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    warehouse_id  INT NOT NULL REFERENCES warehouse(warehouse_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    quantity      INT NOT NULL DEFAULT 0 CONSTRAINT chk_stock_qty CHECK (quantity >= 0),
+    last_updated  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (product_id, warehouse_id)
+);
+
+CREATE TABLE customer (
+    customer_id   INTEGER PRIMARY KEY,
+    shop_name     VARCHAR(100) NOT NULL,
+    owner_name    VARCHAR(60)  NOT NULL,
+    gstin         CHAR(15) UNIQUE,
+    city          VARCHAR(50)  NOT NULL,
+    state         VARCHAR(50)  NOT NULL DEFAULT 'Karnataka',
+    phone         VARCHAR(15)  NOT NULL UNIQUE,
+    credit_limit  DECIMAL(12,2) NOT NULL DEFAULT 50000 CHECK (credit_limit >= 0)
+);
+
+CREATE TABLE purchase_order (
+    po_id          INTEGER PRIMARY KEY,
+    supplier_id    INT  NOT NULL REFERENCES supplier(supplier_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    warehouse_id   INT  NOT NULL REFERENCES warehouse(warehouse_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    order_date     DATE NOT NULL,
+    expected_date  DATE NOT NULL,
+    received_date  DATE NULL,
+    status         VARCHAR(10) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'RECEIVED', 'CANCELLED')),
+    CHECK (expected_date >= order_date),
+    CHECK (received_date IS NULL OR received_date >= order_date)
+);
+
+CREATE TABLE po_item (
+    po_id       INT NOT NULL REFERENCES purchase_order(po_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    product_id  INT NOT NULL REFERENCES product(product_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    quantity    INT NOT NULL CHECK (quantity > 0),
+    unit_cost   DECIMAL(10,2) NOT NULL CHECK (unit_cost > 0),
+    PRIMARY KEY (po_id, product_id)
+);
+
+CREATE TABLE sales_order (
+    so_id         INTEGER PRIMARY KEY AUTOINCREMENT,   -- AUTOINCREMENT: ids are never reused, like MySQL
+    customer_id   INT  NOT NULL REFERENCES customer(customer_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    warehouse_id  INT  NOT NULL REFERENCES warehouse(warehouse_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    order_date    DATE NOT NULL,
+    status        VARCHAR(10) NOT NULL DEFAULT 'CONFIRMED' CHECK (status IN ('CONFIRMED', 'DELIVERED'))
+);
+
+CREATE TABLE so_item (
+    so_id       INT NOT NULL REFERENCES sales_order(so_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    product_id  INT NOT NULL REFERENCES product(product_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    quantity    INT NOT NULL CHECK (quantity > 0),
+    unit_price  DECIMAL(10,2) NOT NULL CHECK (unit_price > 0),
+    PRIMARY KEY (so_id, product_id)
+);
+
+CREATE TABLE stock_movement (
+    movement_id    INTEGER PRIMARY KEY,
+    product_id     INT NOT NULL,
+    warehouse_id   INT NOT NULL,
+    movement_type  VARCHAR(3)  NOT NULL CHECK (movement_type IN ('IN', 'OUT')),
+    quantity       INT NOT NULL CHECK (quantity > 0),
+    ref_type       VARCHAR(10) NOT NULL CHECK (ref_type IN ('OPENING', 'PO', 'SO')),
+    ref_id         INT NULL,
+    moved_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id, warehouse_id) REFERENCES stock(product_id, warehouse_id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_product_name    ON product(name);
+CREATE INDEX idx_customer_city   ON customer(city);
+CREATE INDEX idx_so_date         ON sales_order(order_date);
+CREATE INDEX idx_so_cust_date    ON sales_order(customer_id, order_date);
+CREATE INDEX idx_po_status       ON purchase_order(status);
+CREATE INDEX idx_sm_product_time ON stock_movement(product_id, moved_at);

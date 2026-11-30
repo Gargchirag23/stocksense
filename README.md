@@ -12,6 +12,12 @@ StockSense is a database for a small **wholesale business in Bengaluru that sell
 
 ---
 
+## Online version (no installation)
+
+`web/` holds a browser version of the same app: the same tables, triggers, views and 20 queries, running on SQLite (sql.js) inside the browser. Its results match the MySQL version row for row on the seed data. It is published as a private link (share it from the page's Share menu). To run it locally, serve the folder and open it (`python -m http.server` inside `web/`, then go to http://localhost:8000). Opening the file directly will not work, because the browser blocks loading the database files from disk.
+
+SQLite differences: `DATE_FORMAT` becomes `strftime`, `DATEDIFF` becomes `julianday()`, `SIGNAL` becomes `RAISE(ABORT, …)`, and the stored procedure runs as a transaction from JavaScript. The MySQL files in `sql/` remain the main deliverable for the viva.
+
 ## Project structure
 
 ```
@@ -32,6 +38,7 @@ stocksense/
 ├── templates/                ← HTML pages (Jinja2)
 ├── static/                   ← CSS + Bootstrap + Chart.js
 ├── tools/generate_seed.py    ← script that generated 02_seed.sql (for reference)
+├── web/                      ← online version (SQLite in the browser), same pages and queries
 └── docs/                     ← ER diagram, normalization, insights, viva Q&A …
 ```
 

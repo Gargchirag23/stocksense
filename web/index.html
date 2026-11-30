@@ -1,0 +1,443 @@
+<title>StockSense Live</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE work: an inventory tool shown to faculty in a viva
+   IDEA a warehouse stock board: black ink on white, concrete panels, one safety-yellow mark for what matters
+   PICTURE the monthly sales chart, the peak month in safety yellow
+   COLOUR white ground, black ink, concrete #d8d8d4 panels, safety yellow #ffe600; night #1a1a19
+   TYPE Hanken Grotesk 800 for titles and figures + Hanken Grotesk text
+   LAYOUT top bar with tabs; each page a modest title, then its working content; one column below 720px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#efefea);--soft:light-dark(#55554f,#b4b4ac);--panel:light-dark(#efefec,#262624);--line:light-dark(#d8d8d4,#3a3a37);--bar:light-dark(#b9b9b2,#5b5b56);--yellow:#ffe600;--onyellow:#141414;--red:light-dark(#b3261e,#ff8a80);--green:light-dark(#1d6b3a,#7ddc9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",Arial,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:2px solid var(--ink);padding-block:14px 0}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;justify-content:space-between}
+.brand h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
+.brand h1 span{background:var(--yellow);color:var(--onyellow);padding:0 6px}
+.brand p{margin:0;color:var(--soft);font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-top:12px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-bottom:4px solid transparent}
+nav a:hover{background:var(--panel)}
+nav a.on{border-bottom-color:var(--yellow);background:var(--panel)}
+main{padding-block:24px 48px;max-width:1240px}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 20px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--panel);padding:14px 16px}
+.kpi b{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.kpi small{color:var(--soft);font-size:13px}
+.kpi.hot{background:var(--yellow);color:var(--onyellow)}.kpi.hot small{color:var(--onyellow)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--panel);padding:16px}
+.panel h3{font-size:17px;margin:0 0 10px;font-weight:700}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:13px "Hanken Grotesk",Arial,sans-serif;fill:var(--soft)}
+.fig svg text.v{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.hbar{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.hbar .t{height:14px;background:var(--ink)}.hbar.first .t{background:var(--yellow);outline:1px solid var(--onyellow)}
+.hbar .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:700;padding:8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.null{color:var(--soft);font-style:italic}
+tr.low td.q{color:var(--red);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:600}
+input,select,textarea{font:16px "Hanken Grotesk",Arial,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);padding:9px 10px;border-radius:0;min-height:44px}
+textarea{width:100%;font-family:Consolas,"Courier New",monospace;font-size:14px;min-height:140px}
+button{font:600 15px "Hanken Grotesk",Arial,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button.go{background:var(--ink);color:var(--bg)}button.go:hover{opacity:.88}
+button.warn{border-color:var(--red);color:var(--red)}
+button.small{min-height:36px;padding:0 10px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
+.msg{padding:12px 14px;margin-bottom:16px;border-left:6px solid;font-weight:600}
+.msg.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.msg.err{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+details.sql{margin-top:16px}
+details.sql summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0}
+pre{background:#141414;color:#e9e9e2;padding:14px;font:13px/1.5 Consolas,"Courier New",monospace;overflow-x:auto;margin:6px 0 0;white-space:pre}
+.items{display:grid;gap:8px;margin:8px 0 14px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;white-space:nowrap}
+.tag.PENDING{background:var(--yellow);color:var(--onyellow)}.tag.RECEIVED{background:var(--ink);color:var(--bg)}.tag.CANCELLED{border:1px solid var(--soft);color:var(--soft)}
+.tag.IN{background:var(--green);color:var(--bg)}.tag.OUT{background:var(--red);color:var(--bg)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filters button.on{background:var(--ink);color:var(--bg)}
+.foot{color:var(--soft);font-size:13px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center}
+#loading{padding:60px 0;font-size:18px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(7em,9em) minmax(0,1fr) auto}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}nav a{padding:8px;font-size:14px}}
+</style>
+
+<header class="band">
+  <div class="brand">
+    <h1>Stock<span>Sense</span></h1>
+    <p>Inventory &amp; supply chain analytics · live demo, the SQL runs in your browser</p>
+  </div>
+  <nav id="nav">
+    <a href="#dashboard">Dashboard</a><a href="#products">Products</a><a href="#sale">New sale</a>
+    <a href="#pos">Purchase orders</a><a href="#low">Low stock</a><a href="#reports">Reports</a><a href="#console">SQL console</a>
+  </nav>
+</header>
+<main class="band">
+  <div id="loading">Loading the database: 12 tables, 6 views, 4 triggers…</div>
+  <div id="flash"></div>
+  <div id="view"></div>
+  <div class="foot"><span id="dbinfo"></span><span><button class="small" id="reset">Reset to original data</button></span></div>
+</main>
+
+<script src="sql-wasm.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = v => { if (v == null) return '–'; const n = Math.round(Number(v)); const s = Math.abs(n).toString(); const t = s.length > 3 ? s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + s.slice(-3) : s; return (n < 0 ? '−' : '') + '₹' + t; };
+const lakh = v => '₹' + (Number(v) / 1e5).toFixed(2) + ' lakh';
+const KEY = 'stocksense-db-v1';
+let db, QUERIES = [];
+
+// ---------- database helpers (every query is parameterized with ?)
+const rows = (sql, p = []) => { const st = db.prepare(sql); st.bind(p); const out = []; while (st.step()) out.push(st.getAsObject()); st.free(); return out; };
+const one = (sql, p = []) => rows(sql, p)[0];
+const run = (sql, p = []) => db.run(sql, p);
+// Turn on foreign keys and register fn_profit_margin. db.export() reopens the
+// database, which resets both, so this runs again after every save.
+function setup() {
+  db.exec('PRAGMA foreign_keys = ON');
+  db.create_function('fn_profit_margin', pid => { const st = db.prepare('SELECT cost_price c, selling_price s FROM product WHERE product_id = ?'); st.bind([pid]); const r = st.step() ? st.getAsObject() : null; st.free(); return r ? Math.round((r.s - r.c) / r.s * 10000) / 100 : null; });
+}
+function save() { try { const b = db.export(); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); localStorage.setItem(KEY, btoa(s)); } catch (e) {} finally { setup(); } }
+function friendly(e) {
+  const m = String(e.message || e);
+  if (m.includes('FOREIGN KEY')) return 'This record is used by other records (orders or stock history), so it can’t be deleted. Untick “Active” instead.';
+  if (m.includes('UNIQUE')) return 'Duplicate value: ' + m;
+  if (m.includes('CHECK constraint')) return 'A rule was broken: ' + m;
+  return m;
+}
+function flash(text, ok) { $('#flash').innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}">${esc(text)}</div>`; $('#flash').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+const sqlBox = (title, sql) => `<details class="sql"><summary>Show SQL: ${esc(title)}</summary><pre>${esc(sql.trim())}</pre></details>`;
+function table(list, opts = {}) {
+  if (!list.length) return `<p class="sub">${opts.empty || 'No rows.'}</p>`;
+  const cols = opts.cols || Object.keys(list[0]);
+  const isNum = c => list.every(r => r[c] == null || typeof r[c] === 'number');
+  const head = cols.map(c => `<th class="${isNum(c) ? 'num' : ''}">${esc(c)}</th>`).join('') + (opts.action ? '<th></th>' : '');
+  const body = list.map(r => `<tr class="${opts.rowClass ? opts.rowClass(r) : ''}">` + cols.map(c => {
+    const v = r[c];
+    if (v == null) return '<td class="null">NULL</td>';
+    if (opts.fmt && opts.fmt[c]) return `<td class="${typeof v === 'number' ? 'num' : ''} ${c === 'total_qty' ? 'q' : ''}">${opts.fmt[c](v, r)}</td>`;
+    return typeof v === 'number' ? `<td class="num">${esc(Number.isInteger(v) ? v : v.toFixed(2))}</td>` : `<td>${esc(v)}</td>`;
+  }).join('') + (opts.action ? `<td style="white-space:nowrap">${opts.action(r)}</td>` : '') + '</tr>').join('');
+  return `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function refreshInfo() {
+  const c = one(`SELECT (SELECT COUNT(*) FROM sales_order) so, (SELECT COUNT(*) FROM stock_movement) sm`);
+  $('#dbinfo').textContent = `SQLite in your browser · 12 tables · 6 views · 4 triggers · ${c.so} sales orders · ${c.sm} stock movements. Your changes stay in this browser only.`;
+}
+
+// ---------- pages
+const pages = {};
+
+pages.dashboard = () => {
+  const k = one(`SELECT (SELECT SUM(quantity * unit_price) FROM so_item) revenue,
+                        (SELECT SUM(stock_value) FROM v_current_stock) stock_value,
+                        (SELECT COUNT(*) FROM v_low_stock) low_stock,
+                        (SELECT COUNT(*) FROM purchase_order WHERE status = 'PENDING') pending`);
+  const months = rows(`SELECT sale_month, revenue, profit FROM v_monthly_sales ORDER BY sale_month`);
+  const peak = months.reduce((a, b) => b.revenue > a.revenue ? b : a, months[0]);
+  const cats = rows(`SELECT c.name category, SUM(si.quantity * si.unit_price) revenue FROM so_item si
+                     JOIN product p ON p.product_id = si.product_id JOIN category c ON c.category_id = p.category_id
+                     GROUP BY c.name ORDER BY revenue DESC`);
+  const top = rows(`SELECT product_name, revenue FROM v_product_sales ORDER BY revenue DESC LIMIT 5`);
+  const total = cats.reduce((s, c) => s + c.revenue, 0);
+  const mName = m => new Date(m + '-01T00:00:00').toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+  $('#view').innerHTML = `
+    <h2>${esc(mName(peak.sale_month))} is the peak month: ${esc(lakh(peak.revenue))}</h2>
+    <p class="sub">Twelve months of orders for a Bengaluru socks and threads wholesaler, read live from the views.</p>
+    <div class="kpis">
+      <div class="kpi"><small>Total revenue</small><b>${inr(k.revenue)}</b><small>SUM over so_item</small></div>
+      <div class="kpi"><small>Stock value at cost</small><b>${inr(k.stock_value)}</b><small>v_current_stock</small></div>
+      <div class="kpi hot"><small>Low-stock items</small><b>${k.low_stock}</b><small>v_low_stock</small></div>
+      <div class="kpi"><small>Pending purchase orders</small><b>${k.pending}</b><small>status = 'PENDING'</small></div>
+    </div>
+    <div class="panel"><h3>Monthly revenue (bars) and profit (line), v_monthly_sales</h3><div class="fig" id="mchart"></div></div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel"><h3>Revenue share by category</h3>${cats.map((c, i) => `<div class="hbar ${i ? '' : 'first'}"><span>${esc(c.category)}</span><span class="t" style="width:${(c.revenue / cats[0].revenue * 100).toFixed(1)}%"></span><span class="n">${(c.revenue / total * 100).toFixed(1)}%</span></div>`).join('')}</div>
+      <div class="panel"><h3>Top 5 products by revenue, v_product_sales</h3>${top.map((t, i) => `<div class="hbar ${i ? '' : 'first'}"><span>${esc(t.product_name)}</span><span class="t" style="width:${(t.revenue / top[0].revenue * 100).toFixed(1)}%"></span><span class="n">${inr(t.revenue)}</span></div>`).join('')}</div>
+    </div>
+    ${sqlBox('dashboard', `SELECT * FROM v_monthly_sales ORDER BY sale_month;\nSELECT product_name, revenue FROM v_product_sales ORDER BY revenue DESC LIMIT 5;\nSELECT COUNT(*) FROM v_low_stock;`)}`;
+  const box = $('#mchart');
+  const draw = () => {
+    const W = box.clientWidth, H = box.clientHeight, L = 62, R = 10, T = 26, B = 30;
+    if (!box.isConnected || W < 120 || H < 120) return;   // page switched away or not laid out yet
+    const max = Math.ceil(peak.revenue / 50000) * 50000, n = months.length, bw = (W - L - R) / n;
+    const y = v => T + (H - T - B) * (1 - v / max);
+    let s = '';
+    for (let v = 0; v <= max; v += 50000) {
+      if (W < 520 && (v / 50000) % 2) continue;
+      s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v ? (v / 1e5).toFixed(1) + 'L' : '0'}</text>`;
+    }
+    months.forEach((m, i) => {
+      const x = L + i * bw, isPeak = m === peak;
+      s += `<rect x="${x + bw * 0.14}" y="${y(m.revenue)}" width="${bw * 0.72}" height="${y(0) - y(m.revenue)}" fill="${isPeak ? 'var(--yellow)' : 'var(--bar)'}" ${isPeak ? 'stroke="var(--ink)"' : ''}/>`;
+      if (W >= 520 || i % 2 === 0) s += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle">${esc(new Date(m.sale_month + '-01T00:00:00').toLocaleString('en-IN', { month: 'short' }))}</text>`;
+      if (isPeak) s += `<text class="v" x="${x + bw / 2}" y="${y(m.revenue) - 8}" text-anchor="middle">${esc(lakh(m.revenue))}</text>`;
+    });
+    s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${months.map((m, i) => `${L + i * bw + bw / 2},${y(m.profit)}`).join(' ')}"/>`;
+    const last = months[n - 1];
+    s += `<text class="v" x="${L + (n - 1) * bw + bw / 2}" y="${y(last.profit) - 10}" text-anchor="end">profit</text>`;
+    box.innerHTML = `<svg role="img" aria-label="Monthly revenue and profit">${s}</svg>`;
+  };
+  new ResizeObserver(draw).observe(box);
+};
+
+pages.products = (q = '') => {
+  const sql = `SELECT p.product_id id, p.sku, p.name, c.name category, p.cost_price cost, p.selling_price price,
+       COALESCE(SUM(s.quantity), 0) total_qty, p.reorder_level reorder, p.is_active active
+FROM product p
+JOIN category c   ON c.category_id = p.category_id
+LEFT JOIN stock s ON s.product_id  = p.product_id
+WHERE p.name LIKE ? OR p.sku LIKE ? OR c.name LIKE ?
+GROUP BY p.product_id ORDER BY p.product_id`;
+  const like = `%${q}%`, list = rows(sql, [like, like, like]);
+  $('#view').innerHTML = `
+    <h2>Products</h2>
+    <p class="sub">Search, add, edit and delete. Errors come straight from the database constraints (UNIQUE, CHECK, FOREIGN KEY).</p>
+    <form class="row" id="search"><div><label for="q">Search name, SKU or category</label><input id="q" value="${esc(q)}" placeholder="e.g. thermal"></div><button class="go">Search</button><button type="button" id="add">Add product</button></form>
+    <div id="pform"></div>
+    ${table(list, { cols: ['id', 'sku', 'name', 'category', 'cost', 'price', 'total_qty', 'reorder'], rowClass: r => r.total_qty <= r.reorder ? 'low' : '',
+      fmt: { cost: v => inr(v), price: v => inr(v), name: (v, r) => esc(v) + (r.active ? '' : ' <span class="tag CANCELLED">inactive</span>') },
+      action: r => `<button class="small" data-edit="${r.id}">Edit</button> <button class="small warn" data-del="${r.id}">Delete</button>` })}
+    ${sqlBox('search (parameterized LIKE)', sql)}`;
+  $('#search').onsubmit = e => { e.preventDefault(); pages.products($('#q').value.trim()); };
+  $('#add').onclick = () => productForm();
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => productForm(+b.dataset.edit));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    if (b.dataset.armed) {
+      try { run(`DELETE FROM product WHERE product_id = ?`, [+b.dataset.del]); save(); flash('Product deleted.', true); } catch (e) { flash(friendly(e), false); }
+      pages.products($('#q').value.trim());
+    } else { b.dataset.armed = 1; b.textContent = 'Confirm delete'; }
+  });
+};
+function productForm(id) {
+  const p = id ? one(`SELECT * FROM product WHERE product_id = ?`, [id]) : { sku: '', name: '', category_id: 1, unit: 'dozen pairs', cost_price: '', selling_price: '', reorder_level: 20, is_active: 1 };
+  const cats = rows(`SELECT category_id, name FROM category ORDER BY name`);
+  $('#pform').innerHTML = `<form class="panel" id="pf" style="margin-bottom:16px"><h3>${id ? 'Edit product #' + id : 'Add product'}</h3>
+    <div class="row">
+      <div><label for="f_sku">SKU</label><input id="f_sku" required maxlength="20" value="${esc(p.sku)}" size="12"></div>
+      <div style="flex:1 1 16em"><label for="f_name">Name</label><input id="f_name" required maxlength="100" value="${esc(p.name)}" style="width:100%"></div>
+      <div><label for="f_cat">Category</label><select id="f_cat">${cats.map(c => `<option value="${c.category_id}" ${c.category_id === p.category_id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div><label for="f_unit">Unit</label><input id="f_unit" required value="${esc(p.unit)}" size="12"></div>
+      <div><label for="f_cost">Cost ₹</label><input id="f_cost" type="number" step="0.01" required value="${esc(p.cost_price)}" style="width:8em"></div>
+      <div><label for="f_price">Price ₹</label><input id="f_price" type="number" step="0.01" required value="${esc(p.selling_price)}" style="width:8em"></div>
+      <div><label for="f_reorder">Reorder level</label><input id="f_reorder" type="number" required value="${esc(p.reorder_level)}" style="width:7em"></div>
+      <div><label><input type="checkbox" id="f_active" ${p.is_active ? 'checked' : ''} style="min-height:auto"> Active</label></div>
+    </div><button class="go">${id ? 'Save changes' : 'Add product'}</button> <button type="button" id="pcancel">Cancel</button></form>`;
+  $('#pcancel').onclick = () => { $('#pform').innerHTML = ''; };
+  $('#pf').onsubmit = e => {
+    e.preventDefault();
+    const v = [$('#f_sku').value.trim().toUpperCase(), $('#f_name').value.trim(), +$('#f_cat').value, $('#f_unit').value.trim(), +$('#f_cost').value, +$('#f_price').value, +$('#f_reorder').value, $('#f_active').checked ? 1 : 0];
+    try {
+      if (id) run(`UPDATE product SET sku = ?, name = ?, category_id = ?, unit = ?, cost_price = ?, selling_price = ?, reorder_level = ?, is_active = ? WHERE product_id = ?`, [...v, id]);
+      else run(`INSERT INTO product (sku, name, category_id, unit, cost_price, selling_price, reorder_level, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, v);
+      save(); flash(id ? 'Product updated.' : 'Product added.', true); pages.products($('#q').value.trim());
+    } catch (err) { flash(friendly(err), false); }
+  };
+  $('#f_sku').focus();
+}
+
+pages.sale = () => {
+  const custs = rows(`SELECT customer_id, shop_name, city FROM customer ORDER BY shop_name`);
+  const whs = rows(`SELECT warehouse_id, name FROM warehouse ORDER BY warehouse_id`);
+  const prods = rows(`SELECT p.product_id, p.name, p.selling_price,
+      SUM(CASE WHEN s.warehouse_id = 1 THEN s.quantity ELSE 0 END) wh1,
+      SUM(CASE WHEN s.warehouse_id = 2 THEN s.quantity ELSE 0 END) wh2,
+      SUM(CASE WHEN s.warehouse_id = 3 THEN s.quantity ELSE 0 END) wh3
+    FROM product p LEFT JOIN stock s ON s.product_id = p.product_id WHERE p.is_active = 1
+    GROUP BY p.product_id ORDER BY p.name`);
+  const opt = `<option value="">Choose product</option>` + prods.map(p => `<option value="${p.product_id}">${esc(p.name)} · ${inr(p.selling_price)} · stock ${p.wh1}/${p.wh2}/${p.wh3}</option>`).join('');
+  const recent = rows(`SELECT so_id, order_date, shop_name, order_total FROM v_order_totals ORDER BY so_id DESC LIMIT 5`);
+  const moves = rows(`SELECT m.movement_id id, p.name product, w.city wh, m.movement_type type, m.quantity qty, m.ref_type || ' #' || COALESCE(m.ref_id, '-') ref
+    FROM stock_movement m JOIN product p ON p.product_id = m.product_id JOIN warehouse w ON w.warehouse_id = m.warehouse_id ORDER BY m.movement_id DESC LIMIT 6`);
+  $('#view').innerHTML = `
+    <h2>New sales order</h2>
+    <p class="sub">Runs as one transaction, like the stored procedure place_sales_order(). If any line has too little stock, trigger trg_so_item_check_stock raises an error and the whole order is rolled back.</p>
+    <div class="grid2">
+      <form class="panel" id="sf">
+        <div class="row">
+          <div style="flex:1 1 14em"><label for="s_cust">Customer (shop)</label><select id="s_cust" style="width:100%">${custs.map(c => `<option value="${c.customer_id}">${esc(c.shop_name)}, ${esc(c.city)}</option>`).join('')}</select></div>
+          <div style="flex:1 1 12em"><label for="s_wh">Ship from warehouse</label><select id="s_wh" style="width:100%">${whs.map(w => `<option value="${w.warehouse_id}">${w.warehouse_id} · ${esc(w.name)}</option>`).join('')}</select></div>
+        </div>
+        <label>Items (stock shown as WH1/WH2/WH3)</label>
+        <div class="items">${[0, 1, 2, 3, 4].map(i => `<div class="item"><select id="s_p${i}" aria-label="Product ${i + 1}">${opt}</select><input id="s_q${i}" type="number" min="1" placeholder="Qty" aria-label="Quantity ${i + 1}"></div>`).join('')}</div>
+        <button class="go">Place order</button> <button type="button" id="demo">Fill the “insufficient stock” example</button>
+      </form>
+      <div>
+        <div class="panel" style="margin-bottom:16px"><h3>Latest orders, v_order_totals</h3>${table(recent, { fmt: { order_total: v => inr(v) } })}</div>
+        <div class="panel"><h3>Latest stock movements (written by triggers)</h3>${table(moves, { fmt: { type: v => `<span class="tag ${esc(v)}">${esc(v)}</span>` } })}</div>
+      </div>
+    </div>
+    ${sqlBox('place_sales_order as one transaction', `BEGIN TRANSACTION;
+INSERT INTO sales_order (customer_id, warehouse_id, order_date, status) VALUES (?, ?, date('now'), 'CONFIRMED');
+-- once per item; trigger 1 checks stock, trigger 2 reduces it and logs the movement
+INSERT INTO so_item (so_id, product_id, quantity, unit_price)
+SELECT ?, product_id, ?, selling_price FROM product WHERE product_id = ?;
+COMMIT;      -- or ROLLBACK if any statement failed`)}`;
+  $('#demo').onclick = () => { $('#s_cust').value = 16; $('#s_wh').value = 3; $('#s_p0').value = 23; $('#s_q0').value = 2; $('#s_p1').value = 27; $('#s_q1').value = 25; };
+  $('#sf').onsubmit = e => {
+    e.preventDefault();
+    const items = [0, 1, 2, 3, 4].map(i => [+$('#s_p' + i).value, +$('#s_q' + i).value]).filter(([p, q]) => p && q > 0);
+    if (!items.length) return flash('Add at least one product with a quantity.', false);
+    try {
+      run('BEGIN TRANSACTION');
+      run(`INSERT INTO sales_order (customer_id, warehouse_id, order_date, status) VALUES (?, ?, date('now'), 'CONFIRMED')`, [+$('#s_cust').value, +$('#s_wh').value]);
+      const so = one(`SELECT last_insert_rowid() id`).id;
+      for (const [p, q] of items) run(`INSERT INTO so_item (so_id, product_id, quantity, unit_price) SELECT ?, product_id, ?, selling_price FROM product WHERE product_id = ?`, [so, q, p]);
+      run('COMMIT');
+      const t = one(`SELECT order_total FROM v_order_totals WHERE so_id = ?`, [so]);
+      save(); pages.sale(); flash(`Sales order #${so} placed. Total ${inr(t.order_total)}. Stock was reduced by the trigger.`, true);
+    } catch (err) {
+      try { run('ROLLBACK'); } catch (e2) {}
+      flash('Order NOT saved (transaction rolled back): ' + friendly(err), false);
+    }
+    refreshInfo();
+  };
+};
+
+pages.pos = (status = 'ALL') => {
+  const sql = `SELECT po.po_id, s.name supplier, w.name warehouse, po.order_date ordered, po.expected_date expected,
+       po.received_date received, po.status, COUNT(pi.product_id) line_count, SUM(pi.quantity * pi.unit_cost) value,
+       CAST(julianday(po.received_date) - julianday(po.expected_date) AS INT) delay_days
+FROM purchase_order po
+JOIN supplier s  ON s.supplier_id  = po.supplier_id
+JOIN warehouse w ON w.warehouse_id = po.warehouse_id
+JOIN po_item pi  ON pi.po_id       = po.po_id
+WHERE (? = 'ALL' OR po.status = ?)
+GROUP BY po.po_id ORDER BY (po.status = 'PENDING') DESC, po.order_date DESC`;
+  const list = rows(sql, [status, status]);
+  $('#view').innerHTML = `
+    <h2>Purchase orders</h2>
+    <p class="sub">“Mark received” updates the status, which fires trg_po_after_receive: the goods are added to stock and logged.</p>
+    <div class="filters">${['ALL', 'PENDING', 'RECEIVED', 'CANCELLED'].map(s => `<button class="small ${s === status ? 'on' : ''}" data-st="${s}">${s[0] + s.slice(1).toLowerCase()}</button>`).join('')}</div>
+    ${table(list, { fmt: { value: v => inr(v), status: v => `<span class="tag ${esc(v)}">${esc(v)}</span>`, delay_days: v => v > 0 ? `<b>${v} late</b>` : esc(v) },
+      action: r => r.status === 'PENDING' ? `<button class="small go" data-recv="${r.po_id}">Mark received</button>` : '' })}
+    ${sqlBox('purchase order list', sql)}`;
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => pages.pos(b.dataset.st));
+  document.querySelectorAll('[data-recv]').forEach(b => b.onclick = () => {
+    const id = +b.dataset.recv;
+    try {
+      const st = one(`SELECT status FROM purchase_order WHERE po_id = ?`, [id]);
+      if (!st || st.status !== 'PENDING') throw new Error('Only a PENDING purchase order can be received.');
+      run('BEGIN TRANSACTION');
+      run(`UPDATE purchase_order SET status = 'RECEIVED', received_date = date('now') WHERE po_id = ?`, [id]);
+      run('COMMIT');
+      const added = rows(`SELECT p.name, pi.quantity FROM po_item pi JOIN product p ON p.product_id = pi.product_id WHERE pi.po_id = ?`, [id]);
+      save(); pages.pos(status); flash(`PO #${id} received. Trigger added to stock: ` + added.map(a => `${a.name} +${a.quantity}`).join(', '), true);
+    } catch (err) { try { run('ROLLBACK'); } catch (e2) {} flash(friendly(err), false); }
+    refreshInfo();
+  });
+};
+
+pages.low = () => {
+  const list = rows(`SELECT * FROM v_low_stock ORDER BY 1.0 * total_qty / reorder_level`);
+  $('#view').innerHTML = `
+    <h2>${list.length} ${list.length === 1 ? 'item needs' : 'items need'} re-ordering</h2>
+    <p class="sub">Straight from the view v_low_stock, which is built on v_current_stock and picks the cheapest supplier with a correlated subquery.</p>
+    ${table(list, { cols: ['sku', 'product_name', 'category', 'total_qty', 'reorder_level', 'suggested_order_qty', 'preferred_supplier', 'pending_po_count'], rowClass: () => 'low',
+      fmt: { total_qty: v => `<span style="color:var(--red);font-weight:700">${v}</span>`, pending_po_count: v => v ? `${v} on the way` : '<b>order now</b>' }, empty: 'Every product is above its reorder level.' })}
+    ${sqlBox('low stock', 'SELECT * FROM v_low_stock;')}`;
+};
+
+pages.reports = (id) => {
+  const q = QUERIES.find(x => x.id === id) || QUERIES[0];
+  let res = '';
+  try { res = table(rows(q.sql), { empty: 'The query returned no rows.' }); } catch (e) { res = `<div class="msg err">${esc(e.message)}</div>`; }
+  $('#view').innerHTML = `
+    <h2>Reports</h2>
+    <p class="sub">The 20 analysis queries from sql/06_queries.sql, plus the views. Pick one: it runs live on this database.</p>
+    <div class="row"><div style="flex:1 1 20em"><label for="rq">Query</label><select id="rq" style="width:100%">${QUERIES.map(x => `<option value="${x.id}" ${x === q ? 'selected' : ''}>${esc(x.id)} · ${esc(x.title)}</option>`).join('')}</select></div></div>
+    <div class="panel" style="margin-bottom:14px"><h3>${esc(q.id)} · ${esc(q.title)}</h3><p style="margin:0"><b>Question:</b> ${esc(q.question)}<br><b>Concept:</b> ${esc(q.concept)}</p>${sqlBox('the query', q.sql)}</div>
+    ${res}`;
+  $('#rq').onchange = () => pages.reports($('#rq').value);
+};
+
+pages.console = () => {
+  $('#view').innerHTML = `
+    <h2>SQL console</h2>
+    <p class="sub">Type any SQL and run it on this in-browser copy of the database. Try a SELECT, or break a rule to watch a constraint or trigger stop you. “Reset to original data” at the bottom undoes everything.</p>
+    <textarea id="sqltext" spellcheck="false">SELECT supplier, pos_received, on_time_pct, avg_delay_days
+FROM v_supplier_performance
+ORDER BY on_time_pct;</textarea>
+    <div class="row" style="margin-top:10px"><button class="go" id="runsql">Run</button>
+      <button class="small" data-ex="UPDATE stock SET quantity = -5 WHERE product_id = 1 AND warehouse_id = 1;">Example: break a CHECK</button>
+      <button class="small" data-ex="SELECT name, type FROM sqlite_master WHERE type IN ('table','view','trigger') ORDER BY type, name;">Example: list all objects</button></div>
+    <div id="out"></div>`;
+  document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { $('#sqltext').value = b.dataset.ex; });
+  $('#runsql').onclick = () => {
+    try {
+      const res = db.exec($('#sqltext').value);
+      const ch = db.getRowsModified();
+      if (!res.length) { $('#out').innerHTML = `<div class="msg ok">Done. ${ch} row(s) changed.</div>`; save(); refreshInfo(); return; }
+      const last = res[res.length - 1];
+      $('#out').innerHTML = `<p class="sub">${last.values.length} row(s)</p>` + table(last.values.map(v => Object.fromEntries(last.columns.map((c, i) => [c, v[i]]))));
+    } catch (e) { $('#out').innerHTML = `<div class="msg err">${esc(friendly(e))}</div>`; }
+  };
+};
+
+// ---------- routing
+function route() {
+  if (!db) return;   // the database is still loading; boot() calls route() when ready
+  const name = (location.hash || '#dashboard').slice(1);
+  const page = pages[name] ? name : 'dashboard';
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + page));
+  $('#flash').innerHTML = '';
+  pages[page]();
+}
+
+// ---------- start: load SQLite (WebAssembly) and build the database
+async function boot(fromSaved) {
+  const SQL = await initSqlJs({ locateFile: f => f });
+  const texts = await Promise.all(['schema.txt', 'seed.txt', 'logic.txt', 'queries.txt'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.text(); })));
+  let saved = null;
+  if (fromSaved) { try { saved = localStorage.getItem(KEY); } catch (e) {} }
+  if (saved) { const bin = atob(saved), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); db = new SQL.Database(u); }
+  else { db = new SQL.Database(); db.exec(texts[0]); db.exec(texts[1]); db.exec(texts[2]); }
+  setup();   // foreign keys + fn_profit_margin (the MySQL stored function)
+  QUERIES = parseQueries(texts[3]).concat([
+    ['V1', 'View: v_current_stock', 'Current stock and value of every product', 'VIEW', 'SELECT * FROM v_current_stock ORDER BY stock_value DESC;'],
+    ['V2', 'View: v_low_stock', 'Which products must be re-ordered now?', 'VIEW built on another view', 'SELECT * FROM v_low_stock;'],
+    ['V3', 'View: v_monthly_sales', 'Revenue, cost and profit per month', 'VIEW with GROUP BY on a date expression', 'SELECT * FROM v_monthly_sales ORDER BY sale_month;'],
+    ['V4', 'View: v_supplier_performance', 'On-time delivery of each supplier', 'VIEW with conditional aggregation', 'SELECT * FROM v_supplier_performance ORDER BY on_time_pct;'],
+  ].map(([id, title, question, concept, sql]) => ({ id, title, question, concept, sql })));
+  $('#loading').hidden = true;
+  refreshInfo();
+  route();
+}
+function parseQueries(text) {
+  const out = []; let cur = null;
+  for (const line of text.split('\n')) {
+    const m = line.match(/^-- (Q\d+)\.\s+(.*)$/);
+    if (m) { cur = { id: m[1], title: m[2], question: '', concept: '', lines: [], done: false }; out.push(cur); continue; }
+    if (!cur || cur.done) continue;
+    if (!cur.lines.length && line.startsWith('-- Question:')) cur.question = line.split(':').slice(1).join(':').trim();
+    else if (!cur.lines.length && line.startsWith('-- Concept')) cur.concept = line.split(':').slice(1).join(':').trim();
+    else if (line.trim()) { cur.lines.push(line); if (line.trim().endsWith(';')) cur.done = true; }
+  }
+  return out.map(q => ({ id: q.id, title: q.title, question: q.question, concept: q.concept, sql: q.lines.join('\n') }));
+}
+$('#reset').onclick = async e => {
+  const b = e.target;
+  if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Click again to reset'; return; }
+  delete b.dataset.armed; b.textContent = 'Reset to original data';
+  try { localStorage.removeItem(KEY); } catch (err) {}
+  await boot(false); flash('The database was reset to the original 12 months of data.', true);
+};
+addEventListener('hashchange', route);
+boot(true).catch(e => { $('#loading').textContent = 'Could not start the database: ' + e.message; });
+}
+</script>

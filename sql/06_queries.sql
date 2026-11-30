@@ -46,7 +46,7 @@ JOIN customer  cu ON cu.customer_id  = so.customer_id
 JOIN warehouse w  ON w.warehouse_id  = so.warehouse_id
 JOIN so_item   si ON si.so_id        = so.so_id
 JOIN product   p  ON p.product_id    = si.product_id
-ORDER BY so.order_date DESC, so.so_id DESC
+ORDER BY so.order_date DESC, so.so_id DESC, p.name
 LIMIT 15;
 
 -- Q03. Products that have never been sold
