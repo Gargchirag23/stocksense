@@ -1,78 +1,92 @@
 {% extends "base.html" %}
-{% block title %}New Sales Order{% endblock %}
+{% block title %}New sale{% endblock %}
 {% block content %}
-<h1 class="h3 mb-1">New Sales Order</h1>
-<p class="text-muted mb-3">Saving calls the stored procedure <code>place_sales_order()</code>.
-  It runs a TRANSACTION. The trigger <code>trg_so_item_check_stock</code> blocks a line if stock is short,
-  and then the whole order is ROLLED BACK.</p>
+<div class="page-head">
+  <div>
+    <h1>New sales order</h1>
+    <p>Saving calls the stored procedure <code>place_sales_order()</code>, which runs one transaction.
+      If any line has too little stock, the trigger <code>trg_so_item_check_stock</code> stops it and the
+      whole order is rolled back.</p>
+  </div>
+</div>
 
 <div class="row g-3">
 <div class="col-lg-7">
 <div class="card"><div class="card-body">
-<form method="post">
+<form method="post" id="saleForm">
   <div class="row g-3 mb-3">
     <div class="col-md-7">
-      <label class="form-label">Customer (shop)</label>
-      <select class="form-select" name="customer_id" required>
+      <label class="form-label" for="customer">Customer (shop)</label>
+      <select class="form-select" id="customer" name="customer_id" required>
         {% for c in customers %}
-          <option value="{{ c.customer_id }}" {{ 'selected' if form.get('customer_id') == c.customer_id|string }}>{{ c.shop_name }} — {{ c.city }}</option>
+          <option value="{{ c.customer_id }}" {{ 'selected' if form.get('customer_id') == c.customer_id|string }}>{{ c.shop_name }}, {{ c.city }}</option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-5">
-      <label class="form-label">Ship from warehouse</label>
-      <select class="form-select" name="warehouse_id" required>
+      <label class="form-label" for="warehouse">Ship from warehouse</label>
+      <select class="form-select" id="warehouse" name="warehouse_id" required>
         {% for w in warehouses %}
-          <option value="{{ w.warehouse_id }}" {{ 'selected' if form.get('warehouse_id') == w.warehouse_id|string }}>{{ w.warehouse_id }} · {{ w.name }}</option>
+          <option value="{{ w.warehouse_id }}" {{ 'selected' if form.get('warehouse_id') == w.warehouse_id|string }}>{{ w.name }}</option>
         {% endfor %}
       </select>
     </div>
   </div>
 
-  <label class="form-label">Items <small class="text-muted">(stock shown as WH1 / WH2 / WH3)</small></label>
+  <div class="form-label">Items</div>
   {# 5 fixed rows keep the page simple (empty rows are ignored by app.py); after an error they keep the values #}
   {% for pid, qty in picked %}
-  <div class="row g-2 mb-2">
-    <div class="col-9">
-      <select class="form-select form-select-sm" name="product_id">
-        <option value="">— choose product —</option>
+  <div class="row g-2 mb-1 sale-line">
+    <div class="col-8 col-sm-9">
+      <select class="form-select form-select-sm" name="product_id" aria-label="Product {{ loop.index }}">
+        <option value="">Choose product</option>
         {% for p in products %}
-          <option value="{{ p.product_id }}" {{ 'selected' if pid == p.product_id|string }}>{{ p.name }} · ₹{{ p.selling_price|inr }} · stock {{ p.wh1 }}/{{ p.wh2 }}/{{ p.wh3 }}</option>
+          <option value="{{ p.product_id }}" {{ 'selected' if pid == p.product_id|string }}>{{ p.name }} (₹{{ p.selling_price|inr }})</option>
         {% endfor %}
       </select>
     </div>
-    <div class="col-3">
-      <input class="form-control form-control-sm" type="number" min="1" name="qty" placeholder="Qty" value="{{ qty }}">
+    <div class="col-4 col-sm-3">
+      <input class="form-control form-control-sm" type="number" min="1" step="1" name="qty" placeholder="Qty"
+             aria-label="Quantity {{ loop.index }}" value="{{ qty }}">
     </div>
+    <div class="col-12 line-help"></div>
   </div>
   {% endfor %}
-  <button class="btn btn-primary mt-2">Place Order</button>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
+    <div>Order total <span class="order-total ms-2" id="orderTotal">₹0</span></div>
+    <button class="btn btn-primary">Place order</button>
+  </div>
 </form>
 </div></div>
 </div>
 
 <div class="col-lg-5">
   <div class="card mb-3"><div class="card-body">
-    <h2 class="h6">Latest orders (view v_order_totals)</h2>
-    <table class="table table-sm mb-0">
+    <h2 class="card-heading">Latest orders</h2>
+    <p class="card-source">from view v_order_totals</p>
+    <table class="table table-sm">
       <thead><tr><th>#</th><th>Date</th><th>Shop</th><th class="num">Total ₹</th></tr></thead>
       <tbody>
       {% for o in recent %}
-        <tr><td>{{ o.so_id }}</td><td class="text-nowrap">{{ o.order_date }}</td><td>{{ o.shop_name }}</td><td class="num">{{ o.order_total|inr }}</td></tr>
+        <tr><td>{{ o.so_id }}</td><td class="nowrap">{{ o.order_date }}</td><td>{{ o.shop_name }}</td><td class="num">{{ o.order_total|inr }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty-state">No orders yet.</td></tr>
       {% endfor %}
       </tbody>
     </table>
   </div></div>
   <div class="card"><div class="card-body">
-    <h2 class="h6">Latest stock movements (written by triggers)</h2>
-    <table class="table table-sm mb-0">
-      <thead><tr><th>Product</th><th>WH</th><th>Type</th><th class="num">Qty</th><th>Ref</th></tr></thead>
+    <h2 class="card-heading">Latest stock movements</h2>
+    <p class="card-source">written by the triggers into stock_movement</p>
+    <table class="table table-sm">
+      <thead><tr><th>Product</th><th>Warehouse</th><th>Type</th><th class="num">Qty</th><th>Ref</th></tr></thead>
       <tbody>
       {% for m in movements %}
         <tr>
           <td>{{ m.product }}</td><td>{{ m.warehouse.split(' ')[0] }}</td>
-          <td><span class="badge {{ 'text-bg-success' if m.movement_type == 'IN' else 'text-bg-danger' }}">{{ m.movement_type }}</span></td>
-          <td class="num">{{ m.quantity }}</td><td>{{ m.ref_type }} #{{ m.ref_id or '-' }}</td>
+          <td><span class="status status-{{ m.movement_type }}">{{ m.movement_type }}</span></td>
+          <td class="num">{{ m.quantity }}</td><td class="nowrap">{{ m.ref_type }} #{{ m.ref_id or '-' }}</td>
         </tr>
       {% endfor %}
       </tbody>
@@ -80,4 +94,37 @@
   </div></div>
 </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Shows the stock of each chosen product in the chosen warehouse and the running total.
+  // This is only a help for the user: the real check is still done by the trigger.
+  const STOCK = {{ stock_info | tojson }};      // { product_id: { price: 300, stock: { 1: 33, 2: 0, 3: 2 } } }
+  const rupees = v => '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+  function updateSale() {
+    const wh = document.getElementById('warehouse').value;
+    let total = 0;
+    document.querySelectorAll('.sale-line').forEach(line => {
+      const pid = line.querySelector('select').value;
+      const qty = parseInt(line.querySelector('input').value, 10) || 0;
+      const help = line.querySelector('.line-help');
+      help.classList.remove('is-short');
+      if (!pid) { help.textContent = ''; return; }
+      const p = STOCK[pid], available = p.stock[wh];
+      total += qty * p.price;
+      if (qty > available) {
+        help.textContent = `Only ${available} in this warehouse`;
+        help.classList.add('is-short');
+      } else {
+        help.textContent = `${available} in this warehouse` + (qty ? `, line total ${rupees(qty * p.price)}` : '');
+      }
+    });
+    document.getElementById('orderTotal').textContent = rupees(total);
+  }
+  document.getElementById('saleForm').addEventListener('input', updateSale);
+  document.getElementById('saleForm').addEventListener('change', updateSale);
+  updateSale();
+</script>
 {% endblock %}

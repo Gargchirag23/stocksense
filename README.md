@@ -41,6 +41,7 @@ stocksense/
 ├── static/                   ← CSS + Bootstrap + Chart.js
 ├── tools/generate_seed.py    ← script that generated 02_seed.sql (for reference)
 ├── web/                      ← online version (SQLite in the browser), same pages and queries
+│                               (web/vendor, web/css and web/img are copies of static/ - copy again if you change them)
 └── docs/                     ← ER diagram, normalization, insights, viva Q&A …
 ```
 
@@ -105,6 +106,9 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 | Purchase Orders | `/purchase-orders` | `CALL receive_purchase_order()`, AFTER UPDATE trigger adds stock |
 | Low Stock | `/low-stock` | `SELECT * FROM v_low_stock` (view on a view + correlated subquery) |
 | Reports | `/reports` | All 20 queries + 5 views, with a **Show SQL** button |
+| About | `/about` | Team, ER diagram, and a live count of tables, views, triggers and routines from `information_schema` |
+
+**Before the viva:** put your team's names, USNs and guide's name in `PROJECT` at the top of `app.py` (and the same in `web/index.html`). They appear in the footer and on the About page.
 
 ### Demo script for the viva (5 minutes)
 1. **Dashboard:** walk through the KPI cards and the December peak in the chart.

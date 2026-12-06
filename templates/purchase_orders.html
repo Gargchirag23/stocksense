@@ -1,24 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Purchase Orders{% endblock %}
+{% block title %}Purchase orders{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+<div class="page-head">
   <div>
-    <h1 class="h3 mb-0">Purchase Orders</h1>
-    <small class="text-muted">"Mark Received" calls <code>receive_purchase_order()</code>. Its UPDATE fires
-      trigger <code>trg_po_after_receive</code>, which adds the goods to stock.</small>
+    <h1>Purchase orders</h1>
+    <p>"Mark received" calls <code>receive_purchase_order()</code>. Its UPDATE fires the trigger
+      <code>trg_po_after_receive</code>, which adds the goods to stock.</p>
   </div>
   {# status filter -> GET /purchase-orders?status=PENDING #}
-  <div class="btn-group">
+  <div class="btn-group" role="group" aria-label="Filter by status">
     {% for s in ['ALL', 'PENDING', 'RECEIVED', 'CANCELLED'] %}
-      <a class="btn btn-sm {{ 'btn-dark' if status == s else 'btn-outline-dark' }}"
+      <a class="btn btn-sm {{ 'btn-primary' if status == s else 'btn-outline-primary' }}"
+         {{ 'aria-current=true' if status == s }}
          href="{{ url_for('purchase_orders', status=s) }}">{{ s.title() }}</a>
     {% endfor %}
   </div>
 </div>
 
-<div class="card"><div class="table-responsive">
-<table class="table table-sm table-hover mb-0">
-  <thead class="table-light">
+<div class="card"><div class="table-wrap">
+<table class="table table-sm table-hover">
+  <thead>
     <tr><th>PO #</th><th>Supplier</th><th>Warehouse</th><th>Ordered</th><th>Expected</th>
         <th>Received</th><th class="num">Lines</th><th class="num">Value ₹</th><th>Status</th><th></th></tr>
   </thead>
@@ -28,30 +29,30 @@
       <td>{{ po.po_id }}</td>
       <td>{{ po.supplier }}</td>
       <td>{{ po.warehouse }}</td>
-      <td>{{ po.order_date }}</td>
-      <td>{{ po.expected_date }}</td>
-      <td>{{ po.received_date or '—' }}
+      <td class="nowrap">{{ po.order_date }}</td>
+      <td class="nowrap">{{ po.expected_date }}</td>
+      <td class="nowrap">{{ po.received_date or '-' }}
         {% if po.delay_days is not none and po.delay_days > 0 %}
-          <span class="badge text-bg-warning">{{ po.delay_days }} d late</span>
+          <span class="status status-LATE">{{ po.delay_days }} days late</span>
         {% endif %}
       </td>
       <td class="num">{{ po.line_count }}</td>
       <td class="num">{{ po.po_value|inr }}</td>
-      <td>
-        {% set colour = {'PENDING': 'warning', 'RECEIVED': 'success', 'CANCELLED': 'secondary'}[po.status] %}
-        <span class="badge text-bg-{{ colour }}">{{ po.status }}</span>
-      </td>
-      <td>
+      <td><span class="status status-{{ po.status }}">{{ po.status.title() }}</span></td>
+      <td class="text-end">
         {% if po.status == 'PENDING' %}
           <form method="post" action="{{ url_for('receive_po', po_id=po.po_id) }}"
                 onsubmit="return confirm('Mark PO #{{ po.po_id }} as received?');">
-            <button class="btn btn-sm btn-success text-nowrap">Mark Received</button>
+            <button class="btn btn-sm btn-primary text-nowrap">Mark received</button>
           </form>
         {% endif %}
       </td>
     </tr>
   {% else %}
-    <tr><td colspan="10" class="text-center text-muted py-4">No purchase orders with this status.</td></tr>
+    <tr><td colspan="10" class="empty-state">
+      No {{ status.lower() }} purchase orders.<br>
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('purchase_orders') }}">Show all orders</a>
+    </td></tr>
   {% endfor %}
   </tbody>
 </table>

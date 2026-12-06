@@ -1,0 +1,131 @@
+/* StockSense - our styles on top of Bootstrap 5.
+   The same file is used by the Flask app (static/css) and the online version (web/css).
+
+   Colours: one indigo for everything that shows data (indigo is the dye our
+   socks and threads business deals in); red / amber / green ONLY for status
+   (low stock, pending, received). */
+
+:root {
+  --ss-indigo: #283593;
+  --ss-indigo-dark: #1a237e;
+  --ss-indigo-light: #7986cb;
+  --ss-paper: #f6f7f9;
+  --ss-ink: #1d2433;
+  --ss-muted: #5f6b7a;
+  --ss-border: #e1e4ea;
+  --ss-red: #c62828;
+  --ss-amber: #b26a00;
+  --ss-green: #2e7d32;
+
+  /* make Bootstrap's "primary" our indigo */
+  --bs-primary: #283593;
+  --bs-primary-rgb: 40, 53, 147;
+  --bs-link-color: #283593;
+  --bs-link-color-rgb: 40, 53, 147;
+  --bs-link-hover-color: #1a237e;
+  --bs-link-hover-color-rgb: 26, 35, 126;
+  --bs-body-color: #1d2433;
+  --bs-body-bg: #f6f7f9;
+  --bs-secondary-color: #5f6b7a;
+  --bs-border-color: #e1e4ea;
+}
+
+body { background: var(--ss-paper); display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1 0 auto; }
+
+/* ---------- buttons and form controls in indigo ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--ss-indigo);            --bs-btn-border-color: var(--ss-indigo);
+  --bs-btn-hover-bg: var(--ss-indigo-dark); --bs-btn-hover-border-color: var(--ss-indigo-dark);
+  --bs-btn-active-bg: #121858;              --bs-btn-active-border-color: #121858;
+  --bs-btn-disabled-bg: var(--ss-indigo);   --bs-btn-disabled-border-color: var(--ss-indigo);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--ss-indigo);         --bs-btn-border-color: var(--ss-indigo);
+  --bs-btn-hover-bg: var(--ss-indigo);      --bs-btn-hover-border-color: var(--ss-indigo);
+  --bs-btn-active-bg: var(--ss-indigo-dark); --bs-btn-active-border-color: var(--ss-indigo-dark);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--ss-indigo-light);
+  box-shadow: 0 0 0 .2rem rgba(40, 53, 147, .2);
+}
+.form-check-input:checked { background-color: var(--ss-indigo); border-color: var(--ss-indigo); }
+.btn:focus-visible, .nav-link:focus-visible, a:focus-visible { outline: 3px solid var(--ss-indigo-light); outline-offset: 2px; }
+
+/* ---------- top navigation bar ---------- */
+.ss-navbar { background: var(--ss-indigo); }
+.ss-navbar .navbar-brand { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.ss-navbar .nav-link { color: rgba(255, 255, 255, .8); border-bottom: 3px solid transparent; padding-bottom: .35rem; }
+.ss-navbar .nav-link:hover { color: #fff; }
+.ss-navbar .nav-link.active { color: #fff; font-weight: 600; border-bottom-color: #fff; }
+@media (max-width: 1199.98px) {     /* collapsed menu: highlight with a left bar instead */
+  .ss-navbar .nav-link { border-bottom: 0; border-left: 3px solid transparent; padding-left: .75rem; }
+  .ss-navbar .nav-link.active { border-left-color: #fff; }
+}
+
+/* ---------- page header: title + one line about the page, main action on the right ---------- */
+.page-head { display: flex; flex-wrap: wrap; gap: .75rem 1rem; justify-content: space-between; align-items: flex-end; margin-bottom: 1.25rem; }
+.page-head h1 { font-size: 1.75rem; font-weight: 600; margin: 0; }
+.page-head p { margin: .25rem 0 0; color: var(--ss-muted); max-width: 70ch; }
+
+/* ---------- cards ---------- */
+.card { border-color: var(--ss-border); }
+.card-heading { font-size: 1rem; font-weight: 600; margin: 0; }
+.card-source { font-size: .8rem; color: var(--ss-muted); margin: .1rem 0 .75rem; }   /* which view a chart reads */
+
+.kpi-card { height: 100%; }
+.kpi-card .card-body { display: flex; flex-direction: column; }
+.kpi-card .kpi-value { margin-top: auto; }     /* figures line up even when a label wraps */
+.kpi-label { font-size: .875rem; color: var(--ss-muted); }
+.kpi-value { font-size: 1.75rem; font-weight: 600; line-height: 1.2; margin: .25rem 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi-note { font-size: .8rem; color: var(--ss-muted); }
+.kpi-card.is-alert .kpi-value { color: var(--ss-red); }
+.kpi-card.is-pending .kpi-value { color: var(--ss-amber); }
+a.kpi-link { color: inherit; text-decoration: none; display: block; height: 100%; }
+a.kpi-link:hover .kpi-card { border-color: var(--ss-indigo-light); }
+
+.chart-box { position: relative; height: 300px; }
+
+/* ---------- tables ---------- */
+.table-wrap { max-height: 70vh; overflow: auto; }
+.table { margin-bottom: 0; }
+.table thead th { position: sticky; top: 0; z-index: 1; background: #eef0f5; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.table td, .table th { vertical-align: middle; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.null { color: var(--ss-muted); font-style: italic; }
+.text-low { color: var(--ss-red); font-weight: 600; }
+.empty-state { text-align: center; color: var(--ss-muted); padding: 2rem 1rem; }
+.empty-state .btn { margin-top: .5rem; }
+
+/* ---------- status badges: one colour per status on every page ---------- */
+.status { display: inline-block; padding: .2em .6em; border-radius: .375rem; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.status-PENDING   { background: #fff3e0; color: #8a4f00; }
+.status-RECEIVED  { background: #e8f5e9; color: #1b5e20; }
+.status-CANCELLED { background: #eceff1; color: #455a64; }
+.status-CONFIRMED { background: #e8eaf6; color: var(--ss-indigo-dark); }
+.status-IN        { background: #e8f5e9; color: #1b5e20; }
+.status-OUT       { background: #ffebee; color: #b71c1c; }
+.status-LATE      { background: #fff3e0; color: #8a4f00; }
+.status-ORDER     { background: #ffebee; color: #b71c1c; }
+
+/* ---------- new sale form ---------- */
+.line-help { font-size: .8rem; color: var(--ss-muted); min-height: 1.2em; }
+.line-help.is-short { color: var(--ss-red); font-weight: 600; }
+.order-total { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- SQL shown to the examiner ---------- */
+pre.sql { background: #161b2e; color: #e6e8f0; padding: 1rem; border-radius: .5rem;
+          font-size: .85rem; white-space: pre; overflow-x: auto; margin: 0; }
+
+/* ---------- footer ---------- */
+.site-footer { border-top: 1px solid var(--ss-border); color: var(--ss-muted); font-size: .85rem; padding: 1.25rem 0 2rem; margin-top: 2.5rem; }
+
+/* ---------- about page ---------- */
+.er-img { width: 100%; height: auto; border: 1px solid var(--ss-border); border-radius: .375rem; background: #fff; }
+
+@media (max-width: 575.98px) {
+  .page-head h1 { font-size: 1.5rem; }
+  .kpi-value { font-size: 1.35rem; }
+  .chart-box { height: 250px; }
+}

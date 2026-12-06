@@ -8,12 +8,14 @@ Pages
     /purchase-orders          POs         - list + "Mark Received" (fires trigger)
     /low-stock                Low Stock   - data from view v_low_stock
     /reports                  Reports     - run any of the 20 analysis queries, see the SQL
+    /about                    About       - team, tech stack, ER diagram, database objects
 
 Every SQL statement is written by hand (no ORM) and uses %s placeholders.
 Run with:  flask run      (or: python app.py)
 """
 import json
 import os
+from datetime import datetime
 
 import mysql.connector
 from flask import Flask, flash, redirect, render_template, request, url_for
@@ -24,6 +26,33 @@ from report_queries import load_queries
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-secret")   # needed for flash() messages
+
+# Project details shown in the footer and on the About page.
+# TODO (team): put your real names, USNs and guide's name here before the viva.
+PROJECT = {
+    "title": "StockSense",
+    "course": "DBMS mini project",
+    "department": "Dept. of CSE",
+    "college": "BMS College of Engineering",
+    "year": "2026-27",
+    "guide": "[Guide's name]",
+    "team": [
+        {"name": "[Member 1 name]", "usn": "[USN]", "role": "ER model and normalization"},
+        {"name": "[Member 2 name]", "usn": "[USN]", "role": "Schema, views and queries"},
+        {"name": "[Member 3 name]", "usn": "[USN]", "role": "Triggers, procedures and insights"},
+        {"name": "[Member 4 name]", "usn": "[USN]", "role": "Frontend and backend"},
+    ],
+}
+
+# the 12 tables, in the order they are created
+TABLES = ["category", "product", "supplier", "product_supplier", "warehouse", "stock", "customer",
+          "purchase_order", "po_item", "sales_order", "so_item", "stock_movement"]
+
+
+@app.context_processor
+def add_project():
+    """Makes `project` available in every template (used by the footer)."""
+    return {"project": PROJECT}
 
 
 # ---------------------------------------------------------------- helpers
@@ -45,6 +74,19 @@ def inr(value):
             groups.insert(0, head)
         whole = ",".join(groups) + "," + tail
     return f"{sign}{whole}.{frac}"
+
+
+@app.template_filter("inr0")
+def inr0(value):
+    """Same as inr but rounded to whole rupees, for summary cards: 21,83,002"""
+    if value is None:
+        return "-"
+    return inr(round(float(value)))[:-3]       # drop the ".00"
+
+
+def month_label(sale_month):
+    """'2025-12' -> 'Dec 25' (for chart labels)"""
+    return datetime.strptime(sale_month, "%Y-%m").strftime("%b %y")
 
 
 def db_error_message(err):
@@ -81,7 +123,7 @@ def dashboard():
 
     # Chart.js needs plain lists of labels and numbers
     charts = {
-        "months": [r["sale_month"] for r in monthly],
+        "months": [month_label(r["sale_month"]) for r in monthly],
         "month_revenue": [float(r["revenue"]) for r in monthly],
         "month_profit": [float(r["profit"]) for r in monthly],
         "cat_labels": [r["category"] for r in by_category],
@@ -89,7 +131,13 @@ def dashboard():
         "top_labels": [r["product_name"] for r in top5],
         "top_values": [float(r["revenue"]) for r in top5],
     }
-    return render_template("dashboard.html", kpi=kpi, charts=charts)
+    # "Dec 2025 to Nov 2026" for the page header
+    period = ""
+    if monthly:
+        first = datetime.strptime(monthly[0]["sale_month"], "%Y-%m").strftime("%b %Y")
+        last = datetime.strptime(monthly[-1]["sale_month"], "%Y-%m").strftime("%b %Y")
+        period = f"{first} to {last}"
+    return render_template("dashboard.html", kpi=kpi, charts=charts, period=period)
 
 
 # ---------------------------------------------------------------- 2. products (CRUD)
@@ -250,9 +298,13 @@ def sales_new():
     # after a failed order, re-fill the form with what the user picked
     form = request.form if request.method == "POST" else MultiDict()
     picked = list(zip(form.getlist("product_id"), form.getlist("qty"))) or [("", "")] * 5
+    # price and stock of every product for the JavaScript that shows the running total
+    stock_info = {p["product_id"]: {"price": float(p["selling_price"]),
+                                    "stock": {1: int(p["wh1"]), 2: int(p["wh2"]), 3: int(p["wh3"])}}
+                  for p in products_}
     return render_template("sales_new.html", customers=customers, warehouses=warehouses,
                            products=products_, recent=recent, movements=movements,
-                           form=form, picked=picked)
+                           form=form, picked=picked, stock_info=stock_info)
 
 
 # ---------------------------------------------------------------- 4. purchase orders
@@ -313,6 +365,28 @@ def reports():
         error = db_error_message(err)
     return render_template("reports.html", queries=all_queries, selected=selected,
                            columns=columns, rows=rows, error=error)
+
+
+# ---------------------------------------------------------------- 7. about the project
+@app.route("/about")
+def about():
+    # count our own database objects from the data dictionary (information_schema)
+    objects = query_one("""
+        SELECT (SELECT COUNT(*) FROM information_schema.tables
+                 WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE')        AS tables_,
+               (SELECT COUNT(*) FROM information_schema.views
+                 WHERE table_schema = DATABASE())                                      AS views_,
+               (SELECT COUNT(*) FROM information_schema.triggers
+                 WHERE trigger_schema = DATABASE())                                    AS triggers_,
+               (SELECT COUNT(*) FROM information_schema.routines
+                 WHERE routine_schema = DATABASE() AND routine_type = 'PROCEDURE')     AS procedures_,
+               (SELECT COUNT(*) FROM information_schema.routines
+                 WHERE routine_schema = DATABASE() AND routine_type = 'FUNCTION')      AS functions_""")
+    # exact row count of every table (table names come from our own list, not from the user)
+    counts_sql = " UNION ALL ".join(f"SELECT '{t}' AS table_name, COUNT(*) AS row_count FROM {t}" for t in TABLES)
+    table_rows = query(counts_sql)
+    return render_template("about.html", objects=objects, table_rows=table_rows,
+                           query_count=len([q for q in load_queries() if q["id"].startswith("Q")]))
 
 
 if __name__ == "__main__":

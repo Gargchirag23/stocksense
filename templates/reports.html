@@ -1,46 +1,53 @@
 {% extends "base.html" %}
 {% block title %}Reports{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Reports &amp; Insights</h1>
+<div class="page-head">
+  <div>
+    <h1>Reports</h1>
+    <p>The 20 analysis queries from <code>sql/06_queries.sql</code>, plus the views. Pick one to run it on the database.</p>
+  </div>
+</div>
 
 {# dropdown of all queries; choosing one reloads /reports?q=Q05 #}
-<form method="get" class="row g-2 align-items-center mb-3">
+<form method="get" class="row g-2 align-items-end mb-3">
   <div class="col-md-9">
-    <select class="form-select" name="q" onchange="this.form.submit()">
+    <label class="form-label" for="q">Query</label>
+    <select class="form-select" id="q" name="q" onchange="this.form.submit()">
       {% for q in queries %}
-        <option value="{{ q.id }}" {{ 'selected' if q.id == selected.id }}>{{ q.id }} · {{ q.title }}</option>
+        <option value="{{ q.id }}" {{ 'selected' if q.id == selected.id }}>{{ q.id }}. {{ q.title }}</option>
       {% endfor %}
     </select>
   </div>
-  <div class="col-md-3"><button class="btn btn-primary w-100">Run</button></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100">Run query</button></div>
 </form>
 
 <div class="card mb-3"><div class="card-body">
-  <h2 class="h5 mb-1">{{ selected.id }} · {{ selected.title }}</h2>
+  <h2 class="h5 mb-2">{{ selected.id }}. {{ selected.title }}</h2>
   <p class="mb-1"><strong>Question:</strong> {{ selected.question }}</p>
-  <p class="mb-2"><strong>Concept:</strong> <span class="badge text-bg-primary">{{ selected.concept }}</span></p>
-  <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse" data-bs-target="#sqlBox">
-    Show SQL
-  </button>
-  <div class="collapse mt-2" id="sqlBox"><pre class="sql mb-0">{{ selected.sql }}</pre></div>
+  <p class="mb-3"><strong>Concept:</strong> {{ selected.concept }}</p>
+  <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#sqlBox"
+          aria-expanded="false" aria-controls="sqlBox">Show SQL</button>
+  <div class="collapse mt-2" id="sqlBox"><pre class="sql">{{ selected.sql }}</pre></div>
 </div></div>
 
 {% if error %}
   <div class="alert alert-danger">{{ error }}</div>
 {% else %}
 <div class="card">
-  <div class="card-header bg-white"><small class="text-muted">{{ rows|length }} row(s)</small></div>
-  <div class="table-responsive">
-  <table class="table table-sm table-striped mb-0">
-    <thead class="table-light"><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <div class="card-header bg-white"><small class="text-secondary">{{ rows|length }} row(s)</small></div>
+  <div class="table-wrap">
+  <table class="table table-sm table-striped">
+    <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>{% for v in r %}
         {# right-align numbers; show NULL clearly #}
-        {% if v is none %}<td class="text-muted fst-italic">NULL</td>
+        {% if v is none %}<td class="null">NULL</td>
         {% elif v is number %}<td class="num">{{ v }}</td>
         {% else %}<td>{{ v }}</td>{% endif %}
       {% endfor %}</tr>
+    {% else %}
+      <tr><td colspan="{{ columns|length or 1 }}" class="empty-state">The query returned no rows.</td></tr>
     {% endfor %}
     </tbody>
   </table>
