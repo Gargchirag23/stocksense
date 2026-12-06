@@ -193,12 +193,24 @@ def sales_new():
         warehouse_id = int(request.form["warehouse_id"])
 
         # build the JSON item list expected by the procedure:  [{"product_id":1,"qty":5}, ...]
-        items = []
+        # The same product picked on two lines is merged into one line, because
+        # so_item's primary key is (so_id, product_id).
+        totals = {}
+        bad_qty = False
         for pid, qty in zip(request.form.getlist("product_id"), request.form.getlist("qty")):
-            if pid and qty and int(qty) > 0:
-                items.append({"product_id": int(pid), "qty": int(qty)})
+            qty = qty.strip()
+            if not pid or not qty:
+                continue
+            if not qty.isdigit():                          # rejects "2.5", "abc", "-3"
+                bad_qty = True
+                continue
+            if int(qty) > 0:
+                totals[int(pid)] = totals.get(int(pid), 0) + int(qty)
+        items = [{"product_id": pid, "qty": qty} for pid, qty in totals.items()]
 
-        if not items:
+        if bad_qty:
+            flash("Quantities must be whole numbers.", "warning")
+        elif not items:
             flash("Add at least one product with a quantity.", "warning")
         else:
             try:
