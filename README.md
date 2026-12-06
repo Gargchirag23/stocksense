@@ -16,6 +16,8 @@ StockSense is a database for a small **wholesale business in Bengaluru that sell
 
 `web/` holds a browser version of the same app: the same tables, triggers, views and 20 queries, running on SQLite (sql.js) inside the browser. Its results match the MySQL version row for row on the seed data. It is published as a private link (share it from the page's Share menu). To run it locally, serve the folder and open it (`python -m http.server` inside `web/`, then go to http://localhost:8000). Opening the file directly will not work, because the browser blocks loading the database files from disk.
 
+The **Import CSV** tab replaces any or all of the 12 tables with your own data: name each file after its table (`product.csv`, `customer.csv`, …), use the tab's "Download CSV" files as templates, and upload. The whole import is one transaction, so a bad value or a broken id link cancels it and shows the file and line. Triggers are paused while loading, like the seed data, so put current quantities in `stock.csv`.
+
 SQLite differences: `DATE_FORMAT` becomes `strftime`, `DATEDIFF` becomes `julianday()`, `SIGNAL` becomes `RAISE(ABORT, …)`, and the stored procedure runs as a transaction from JavaScript. The MySQL files in `sql/` remain the main deliverable for the viva.
 
 ## Project structure

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>StockSense Live</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
@@ -10,11 +11,12 @@
    COLOUR white ground, black ink, concrete #d8d8d4 panels, safety yellow #ffe600; night #1a1a19
    TYPE Hanken Grotesk 800 for titles and figures + Hanken Grotesk text
    LAYOUT top bar with tabs; each page a modest title, then its working content; one column below 720px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#efefea);--soft:light-dark(#55554f,#b4b4ac);--panel:light-dark(#efefec,#262624);--line:light-dark(#d8d8d4,#3a3a37);--bar:light-dark(#b9b9b2,#5b5b56);--yellow:#ffe600;--onyellow:#141414;--red:light-dark(#b3261e,#ff8a80);--green:light-dark(#1d6b3a,#7ddc9c)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141414,#efefea);--soft:light-dark(#55554f,#b4b4ac);--panel:light-dark(#efefec,#2b2b29);--line:light-dark(#d8d8d4,#3e3e3b);--bar:light-dark(#83837c,#7f7f78);--focus:light-dark(#141414,#ffe600);--wrap:1280px;--yellow:#ffe600;--onyellow:#141414;--red:light-dark(#b3261e,#ff8a80);--green:light-dark(#1d6b3a,#7ddc9c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",Arial,sans-serif;overflow-x:clip;margin:0}
-.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+/* full-width bands, content centred in a --wrap column so header and page line up on wide screens */
+.band{padding-left:max(16px,4vw,env(safe-area-inset-left,0px),calc((100% - var(--wrap)) / 2));padding-right:max(16px,4vw,env(safe-area-inset-right,0px),calc((100% - var(--wrap)) / 2))}
 header{border-bottom:2px solid var(--ink);padding-block:14px 0}
 .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;justify-content:space-between}
 .brand h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
@@ -24,32 +26,35 @@ nav{display:flex;flex-wrap:wrap;gap:2px;margin-top:12px}
 nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-bottom:4px solid transparent}
 nav a:hover{background:var(--panel)}
 nav a.on{border-bottom-color:var(--yellow);background:var(--panel)}
-main{padding-block:24px 48px;max-width:1240px}
+main{padding-block:24px 48px}
 h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 20px;max-width:70ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:20px}
-.kpi{background:var(--panel);padding:14px 16px}
+.kpi{background:var(--panel);padding:14px 16px;border:1px solid var(--line);display:flex;flex-direction:column}
+.kpi b{margin-top:auto}   /* figures line up even when a label wraps */
 .kpi b{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .kpi small{color:var(--soft);font-size:13px}
 .kpi.hot{background:var(--yellow);color:var(--onyellow)}.kpi.hot small{color:var(--onyellow)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-.panel{background:var(--panel);padding:16px}
+.panel{background:var(--panel);padding:16px;border:1px solid var(--line)}
 .panel h3{font-size:17px;margin:0 0 10px;font-weight:700}
 .fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig svg text{font:13px "Hanken Grotesk",Arial,sans-serif;fill:var(--soft)}
 .fig svg text.v{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .hbar{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
-.hbar .t{height:14px;background:var(--ink)}.hbar.first .t{background:var(--yellow);outline:1px solid var(--onyellow)}
+.hbar .t{height:14px;background:var(--bar)}.hbar.first .t{background:var(--yellow);outline:1px solid var(--onyellow)}
 .hbar .n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto;border-top:2px solid var(--ink)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{text-align:left;font-weight:700;padding:8px;border-bottom:1px solid var(--ink);white-space:nowrap}
 td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.date{white-space:nowrap;font-variant-numeric:tabular-nums}
 td.null{color:var(--soft);font-style:italic}
 tr.low td.q{color:var(--red);font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
 label{display:block;font-size:14px;font-weight:600}
+input[type=file]{max-width:100%;padding:8px}
 input,select,textarea{font:16px "Hanken Grotesk",Arial,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);padding:9px 10px;border-radius:0;min-height:44px}
 textarea{width:100%;font-family:Consolas,"Courier New",monospace;font-size:14px;min-height:140px}
 button{font:600 15px "Hanken Grotesk",Arial,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -57,13 +62,13 @@ button:hover{background:var(--panel)}
 button.go{background:var(--ink);color:var(--bg)}button.go:hover{opacity:.88}
 button.warn{border-color:var(--red);color:var(--red)}
 button.small{min-height:36px;padding:0 10px;font-size:14px}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .msg{padding:12px 14px;margin-bottom:16px;border-left:6px solid;font-weight:600}
 .msg.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
 .msg.err{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
 details.sql{margin-top:16px}
 details.sql summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0}
-pre{background:#141414;color:#e9e9e2;padding:14px;font:13px/1.5 Consolas,"Courier New",monospace;overflow-x:auto;margin:6px 0 0;white-space:pre}
+pre{background:#141414;color:#e9e9e2;border:1px solid var(--line);padding:14px;font:13px/1.5 Consolas,"Courier New",monospace;overflow-x:auto;margin:6px 0 0;white-space:pre}
 .items{display:grid;gap:8px;margin:8px 0 14px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;white-space:nowrap}
@@ -74,7 +79,12 @@ pre{background:#141414;color:#e9e9e2;padding:14px;font:13px/1.5 Consolas,"Courie
 .foot{color:var(--soft);font-size:13px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center}
 #loading{padding:60px 0;font-size:18px}
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(7em,9em) minmax(0,1fr) auto}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}nav a{padding:8px;font-size:14px}}
+/* phones: tabs become one swipeable row (each tab still 44px tall), tighter page padding */
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}
+  nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(16px,4vw));padding-inline:calc(max(16px,4vw) - 10px)}nav::-webkit-scrollbar{display:none}
+  nav a{flex:none;padding:11px 10px;font-size:15px;white-space:nowrap}
+  .brand h1{font-size:24px}.brand p{font-size:13px}main{padding-block:18px 36px}
+  .kpis{gap:8px}.kpi{padding:12px}.panel{padding:12px}.fig{min-height:260px}}
 </style>
 
 <header class="band">
@@ -84,7 +94,7 @@ pre{background:#141414;color:#e9e9e2;padding:14px;font:13px/1.5 Consolas,"Courie
   </div>
   <nav id="nav">
     <a href="#dashboard">Dashboard</a><a href="#products">Products</a><a href="#sale">New sale</a>
-    <a href="#pos">Purchase orders</a><a href="#low">Low stock</a><a href="#reports">Reports</a><a href="#console">SQL console</a>
+    <a href="#pos">Purchase orders</a><a href="#low">Low stock</a><a href="#reports">Reports</a><a href="#console">SQL console</a><a href="#data">Import CSV</a>
   </nav>
 </header>
 <main class="band">
@@ -133,7 +143,7 @@ function table(list, opts = {}) {
     const v = r[c];
     if (v == null) return '<td class="null">NULL</td>';
     if (opts.fmt && opts.fmt[c]) return `<td class="${typeof v === 'number' ? 'num' : ''} ${c === 'total_qty' ? 'q' : ''}">${opts.fmt[c](v, r)}</td>`;
-    return typeof v === 'number' ? `<td class="num">${esc(Number.isInteger(v) ? v : v.toFixed(2))}</td>` : `<td>${esc(v)}</td>`;
+    return typeof v === 'number' ? `<td class="num">${esc(Number.isInteger(v) ? v : v.toFixed(2))}</td>` : `<td${/^\d{4}-\d{2}(-\d{2})?( [\d:]+)?$/.test(v) ? ' class="date"' : ''}>${esc(v)}</td>`;
   }).join('') + (opts.action ? `<td style="white-space:nowrap">${opts.action(r)}</td>` : '') + '</tr>').join('');
   return `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
@@ -394,6 +404,131 @@ ORDER BY on_time_pct;</textarea>
       $('#out').innerHTML = `<p class="sub">${last.values.length} row(s)</p>` + table(last.values.map(v => Object.fromEntries(last.columns.map((c, i) => [c, v[i]]))));
     } catch (e) { $('#out').innerHTML = `<div class="msg err">${esc(friendly(e))}</div>`; }
   };
+};
+
+// ---------- CSV import / export: replace whole tables from .csv files
+// Parents before children, so this is also the order rows are loaded in.
+const TABLES = ['category', 'product', 'supplier', 'product_supplier', 'warehouse', 'stock', 'customer',
+                'purchase_order', 'po_item', 'sales_order', 'so_item', 'stock_movement'];
+const columnsOf = t => rows(`PRAGMA table_info(${t})`).map(c => c.name);   // t always comes from TABLES
+function parseCSV(text) {                       // RFC 4180: quoted fields, "" escapes, CRLF or LF
+  text = text.replace(/^﻿/, '');           // Excel adds a byte-order mark
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); out.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); out.push(row); }
+  return out.filter(r => r.some(v => v.trim() !== ''));
+}
+const csvCell = v => v == null ? '' : /[",\r\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+function tableCSV(t) {
+  const res = db.exec(`SELECT * FROM ${t}`)[0];
+  return [columnsOf(t).join(','), ...(res ? res.values.map(r => r.map(csvCell).join(',')) : [])].join('\r\n') + '\r\n';
+}
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const cellValue = v => { v = v.trim(); return v === '' ? null : /^true$/i.test(v) ? 1 : /^false$/i.test(v) ? 0 : v; };
+
+async function importCSV(files) {
+  // 1. read and check every file before touching the database
+  const plan = [];
+  for (const file of files) {
+    const t = file.name.toLowerCase().replace(/\.csv$/, '').trim();
+    if (!TABLES.includes(t)) throw new Error(`“${file.name}”: name each file after its table, e.g. product.csv. Tables: ${TABLES.join(', ')}.`);
+    if (plan.some(p => p.t === t)) throw new Error(`Two files are for the table ${t}.`);
+    const data = parseCSV(await file.text());
+    if (!data.length) throw new Error(`${file.name} is empty. It needs at least a header row with the column names.`);
+    const cols = columnsOf(t), head = data[0].map(h => h.trim().toLowerCase());
+    const unknown = head.filter(h => !cols.includes(h));
+    if (unknown.length) throw new Error(`${file.name}: unknown column(s) ${unknown.join(', ')}. Columns of ${t}: ${cols.join(', ')}.`);
+    if (new Set(head).size !== head.length) throw new Error(`${file.name}: a column name appears twice in the header.`);
+    data.slice(1).forEach((r, i) => { if (r.length !== head.length) throw new Error(`${file.name} line ${i + 2}: ${r.length} values, but the header has ${head.length} columns.`); });
+    plan.push({ t, file: file.name, head, body: data.slice(1) });
+  }
+  plan.sort((a, b) => TABLES.indexOf(a.t) - TABLES.indexOf(b.t));
+
+  // 2. one transaction. Triggers are paused (like the original seed load) so imported
+  //    orders do not change stock again; foreign keys are checked once at the end.
+  const triggers = rows(`SELECT name, sql FROM sqlite_master WHERE type = 'trigger'`);
+  db.exec('PRAGMA foreign_keys = OFF');          // cannot change inside a transaction
+  run('BEGIN TRANSACTION');
+  try {
+    triggers.forEach(x => run(`DROP TRIGGER ${x.name}`));
+    for (const p of plan) {
+      run(`DELETE FROM ${p.t}`);
+      const st = db.prepare(`INSERT INTO ${p.t} (${p.head.join(', ')}) VALUES (${p.head.map(() => '?').join(', ')})`);
+      try {
+        p.body.forEach((r, i) => {
+          try { st.run(r.map(cellValue)); }
+          catch (e) { throw new Error(`${p.file} line ${i + 2}: ${e.message}`); }
+        });
+      } finally { st.free(); }
+    }
+    const broken = rows('PRAGMA foreign_key_check');
+    if (broken.length) {
+      const b = broken[0];
+      throw new Error(`${broken.length} row(s) point to records that don’t exist. First one: row ${b.rowid} of ${b.table} uses a ${b.parent} id that isn’t in ${b.parent}. Make sure ${b.parent}.csv has every id the other tables use (upload ${b.table}.csv too if you changed the ids).`);
+    }
+    triggers.forEach(x => run(x.sql));
+    run('COMMIT');
+  } catch (e) {
+    run('ROLLBACK');                             // also brings the dropped triggers back
+    throw e;
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON');
+  }
+  save();
+  return plan;
+}
+
+pages.data = () => {
+  const list = TABLES.map(t => ({ table: t, columns: columnsOf(t).join(', '), rows: one(`SELECT COUNT(*) n FROM ${t}`).n }));
+  $('#view').innerHTML = `
+    <h2>Import data from CSV</h2>
+    <p class="sub">Replace any table with your own rows. Name each file after its table (<b>product.csv</b>, <b>customer.csv</b> …) with a header row of column names. Pick one file or all 12 to replace the complete data; tables you don’t upload keep their rows. Everything loads in one transaction, so if any row breaks a rule nothing changes. “Reset to original data” at the bottom undoes an import.</p>
+    <div class="panel" style="margin-bottom:20px">
+      <label for="csvfiles">CSV files</label>
+      <div class="row" style="margin:6px 0 0"><input type="file" id="csvfiles" accept=".csv,text/csv" multiple>
+        <button class="go" id="doimport" disabled>Import</button></div>
+      <p class="sub" id="picked" style="margin:8px 0 0">No files chosen.</p>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0;font-size:17px">Tables, in load order</h3>
+      <button class="small" id="dlall">Download all 12 as CSV</button></div>
+    ${table(list, { action: r => `<button class="small" data-dl="${r.table}" aria-label="Download ${r.table}.csv">↓ CSV</button>` })}
+    <details class="sql" open><summary>Rules for the files</summary><ul class="sub" style="margin:8px 0 0;padding-left:20px">
+      <li>Use the downloaded files as templates: same column names, ids must match across files (product_id in so_item.csv must exist in product.csv).</li>
+      <li>Empty cells become NULL; columns left out get their default. Dates as YYYY-MM-DD; TRUE/FALSE or 1/0 for is_active.</li>
+      <li>A file with only the header row empties that table.</li>
+      <li>Triggers are paused while loading, just like the original seed data, so stock is <b>not</b> recalculated from orders: put current quantities in stock.csv.</li>
+      <li>CHECK, UNIQUE and NOT NULL rules still apply, and any broken link between tables is reported with the file and line.</li></ul></details>`;
+  const input = $('#csvfiles'), go = $('#doimport');
+  input.onchange = () => {
+    const names = [...input.files].map(f => f.name);
+    $('#picked').textContent = names.length ? `${names.length} file(s): ${names.join(', ')}` : 'No files chosen.';
+    go.disabled = !names.length;
+  };
+  go.onclick = async () => {
+    go.disabled = true; go.textContent = 'Importing…';
+    try {
+      const plan = await importCSV([...input.files]);
+      refreshInfo(); pages.data();
+      flash(`Imported ${plan.map(p => `${p.t} (${p.body.length} rows)`).join(', ')}. The other pages now use this data.`, true);
+    } catch (e) {
+      go.disabled = false; go.textContent = 'Import';
+      flash('Nothing was changed. ' + e.message, false);
+    }
+  };
+  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => download(b.dataset.dl + '.csv', tableCSV(b.dataset.dl)));
+  $('#dlall').onclick = () => TABLES.forEach((t, i) => setTimeout(() => download(t + '.csv', tableCSV(t)), i * 250));
 };
 
 // ---------- routing
