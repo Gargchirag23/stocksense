@@ -40,6 +40,7 @@ stocksense/
 ├── templates/                ← HTML pages (Jinja2)
 ├── static/                   ← CSS + Bootstrap + Chart.js
 ├── tools/generate_seed.py    ← script that generated 02_seed.sql (for reference)
+├── tools/make_diagrams.py    ← draws the ER, schema and normalization diagrams (docs/diagrams)
 ├── web/                      ← online version (SQLite in the browser), same pages and queries
 │                               (web/vendor, web/css and web/img are copies of static/ - copy again if you change them)
 └── docs/                     ← ER diagram, normalization, insights, viva Q&A …
@@ -126,9 +127,17 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 
 ## Screenshots
 
-**ER diagram**
+**ER diagram (Chen notation)**
 
-![ER diagram](docs/screenshots/00_er_diagram.png)
+![ER diagram](docs/diagrams/er_diagram.png)
+
+**Relational schema diagram**
+
+![Schema diagram](docs/diagrams/schema_diagram.png)
+
+**Normalization**
+
+![Normalization](docs/diagrams/normalization.png)
 
 | | |
 |---|---|
@@ -143,6 +152,7 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 
 | File | Contents |
 |---|---|
+| [docs/diagrams/](docs/diagrams/) | ER diagram (Chen notation), relational schema diagram and normalization diagram, as SVG and PNG for the report. Made by `python tools/make_diagrams.py`; PNGs by `tools/svg_to_png.ps1` |
 | [docs/er-diagram.md](docs/er-diagram.md) | ER diagram (Mermaid), cardinality & participation, ER → table mapping |
 | [docs/normalization.md](docs/normalization.md) | UNF → 1NF → 2NF → 3NF → BCNF with anomalies and FDs |
 | [docs/insights.md](docs/insights.md) | 10 business insights with real numbers |
