@@ -424,7 +424,7 @@ PAGE_LIST = [  # (text, level) as on the sample's CONTENT page
     ("1. Problem Statement", 0), ("2. Design", 0), ("2.1 ER Diagram", 1), ("2.2 Schema Diagram", 1),
     ("2.3 Normalization", 1), ("3. Implementation", 0), ("3.1 Table Creation (DDL)", 1),
     ("3.2 Data Insertion (DML)", 1), ("3.3 SQL Queries and Data Analysis", 1), ("3.4 Frontend and Backend", 1),
-    ("4. Output", 0), ("5. Conclusion", 0), ("6. References", 0),
+    ("3.5 Data Analysis with Python", 1), ("4. Output", 0), ("5. Conclusion", 0), ("6. References", 0),
 ]
 
 
@@ -680,6 +680,7 @@ def build_body(data, img):
         ["Database", "MySQL 8.0 (tables, constraints, indexes, views, triggers, stored procedures, function)"],
         ["Backend", "Python 3 with Flask; mysql-connector-python with raw, parameterized SQL (no ORM)"],
         ["Frontend", "HTML with Jinja2 templates, Bootstrap 5.3 and Chart.js 4 (bundled, works offline)"],
+        ["Analysis", "Python with pandas and matplotlib: tools/make_charts.py draws the charts in section 3.5"],
         ["Online version", "The same pages in one HTML file, running the same schema on SQLite (sql.js) in the browser"],
     ], widths=[2000, 7360], sz=20))
     x.append(body("**How the frontend talks to the database:** the browser sends a request to a Flask route in "
@@ -706,6 +707,9 @@ def build_body(data, img):
     x.append(code(python_function(app_src, "sales_new")))
     x.append(subsection("Report page (app.py)"))
     x.append(code(python_function(app_src, "reports")))
+
+    # ------------------------------------------------------------- 3.5 DATA ANALYSIS WITH PYTHON
+    x += charts_section(img)
 
     # ------------------------------------------------------------- 4. OUTPUT
     x.append(chapter("OUTPUT"))
@@ -758,12 +762,42 @@ def build_body(data, img):
             "MySQL 8.0 Reference Manual, Oracle Corporation. https://dev.mysql.com/doc/refman/8.0/en/",
             "Flask Documentation, Pallets Projects. https://flask.palletsprojects.com/",
             "Bootstrap 5 Documentation. https://getbootstrap.com/docs/5.3/",
-            "Chart.js Documentation. https://www.chartjs.org/docs/"]
+            "Chart.js Documentation. https://www.chartjs.org/docs/",
+            "pandas Documentation. https://pandas.pydata.org/docs/",
+            "Matplotlib Documentation. https://matplotlib.org/stable/"]
     refs += [r for r in DET.get("extra_references", []) if r.strip()]
     for k, r in enumerate(refs, 1):
         x.append(para(run(f"[{k}]") + "<w:r><w:tab/></w:r>" + run(r), left=576, hanging=576,
                       tabs=[("left", 576)], after=120, jc="left"))
     return "".join(x)
+
+
+def charts_section(img):
+    """3.5: the business charts from tools/make_charts.py, each with its question, SQL and insight."""
+    import subprocess
+    cmd = [sys.executable, os.path.join(ROOT, "tools", "make_charts.py")] + (["--mysql"] if USE_MYSQL else [])
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL,
+                   env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    with open(os.path.join(ROOT, "docs", "charts", "charts.json"), encoding="utf-8") as fh:
+        meta = json.load(fh)
+    x = [section("3.5 Data Analysis with Python")]
+    x.append(body("The queries in 3.3 return tables. To see patterns at a glance, `tools/make_charts.py` runs eight more "
+                  "queries and draws each result with **pandas** and **matplotlib**. The database does the joins and "
+                  "the aggregation; pandas only does the last step (a running total, a pivot or a date calculation), "
+                  "and matplotlib draws the figure. Run it with `python tools/make_charts.py` (add `--mysql` to read "
+                  f"from MySQL). The figures below use the sample data up to {meta['as_of']}."))
+    x.append(table(["Fig", "Business question", "DBMS concepts used"],
+                   [[f"3.{k}", c["title"], c["concept"]] for k, c in enumerate(meta["charts"], 1)],
+                   widths=[700, 4300, 4360], sz=18))
+    for k, c in enumerate(meta["charts"], 1):
+        x.append(subsection(f"Chart {k}: {c['title']}"))
+        tall = c["id"] in ("02_stock_cover",)
+        x.append(img.add(os.path.join(ROOT, "docs", "charts", c["id"] + ".png"), 5.4 if tall else 6.2))
+        x.append(caption(f"Fig 3.{k}: {c['title']}"))
+        x.append(label("Insight:", c["insight"], keep_next=False))
+        x.append(label("SQL:"))
+        x.append(code(c["sql"]))
+    return x
 
 
 def trigger_demo(data):

@@ -161,6 +161,7 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 | [docs/report_outline.md](docs/report_outline.md) | Chapter outline for the project report |
 | [docs/team_split.md](docs/team_split.md) | Who does / explains what (4 members) |
 | [docs/report/StockSense_Micro_Project_Report.docx](docs/report/StockSense_Micro_Project_Report.docx) | Micro project report in the college's sample format (cover, certificate, design, implementation, output). Team details go in `docs/report/report_details.json`; rebuild with `python tools/make_report.py` (add `--mysql` to take the query outputs from your MySQL database) |
+| [docs/charts/](docs/charts/) | Eight business-analysis charts (ABC analysis, stock cover, margin vs volume, supplier delivery, slow stock, warehouse heatmap, seasonality, top customers), each one SQL query drawn with pandas and matplotlib. Made by `python tools/make_charts.py` (add `--mysql` for your database); used in section 3.5 of the report |
 | [docs/StockSense_Project_Report.docx](docs/StockSense_Project_Report.docx) | Full project report (Word, 37 pages). Fill in names/USNs, then right-click the table of contents → Update Field |
 
 ## Data at a glance
