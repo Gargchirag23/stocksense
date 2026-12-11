@@ -25,10 +25,10 @@
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="nav">
+        {# 5 pages people use every day, the rest grouped under "Analysis" so the bar stays short #}
         <ul class="navbar-nav">
-          {% set pages = [('dashboard', 'Dashboard'), ('products', 'Products'), ('sales_new', 'New sale'),
-                          ('purchase_orders', 'Purchase orders'), ('low_stock', 'Low stock'),
-                          ('reports', 'Reports'), ('insights', 'Insights'), ('about', 'About')] %}
+          {% set pages = [('dashboard', 'Dashboard'), ('products', 'Products'),
+                          ('purchase_orders', 'Purchase orders'), ('low_stock', 'Low stock')] %}
           {% for endpoint, label in pages %}
             <li class="nav-item">
               <a class="nav-link {{ 'active' if request.endpoint == endpoint }}"
@@ -36,12 +36,31 @@
                  href="{{ url_for(endpoint) }}">{{ label }}</a>
             </li>
           {% endfor %}
+          {% set analysis = [('reports', 'Reports', '12 SQL queries with their results'),
+                             ('insights', 'Insights', '8 business charts drawn with Python')] %}
+          {% set in_analysis = request.endpoint in ['reports', 'insights'] %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {{ 'active' if in_analysis }}" href="#" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">Analysis</a>
+            <ul class="dropdown-menu" data-bs-theme="light">
+              {% for endpoint, label, about in analysis %}
+                <li><a class="dropdown-item {{ 'active' if request.endpoint == endpoint }}"
+                       {{ 'aria-current=page' if request.endpoint == endpoint }} href="{{ url_for(endpoint) }}">
+                  {{ label }}<small>{{ about }}</small></a></li>
+              {% endfor %}
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{ 'active' if request.endpoint == 'about' }}"
+               {{ 'aria-current=page' if request.endpoint == 'about' }} href="{{ url_for('about') }}">About</a>
+          </li>
         </ul>
         <div class="nav-tools ms-xl-auto">
           <form class="nav-search" role="search" action="{{ url_for('products') }}" method="get">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
             <input class="form-control form-control-sm" type="search" name="q" placeholder="Search products" aria-label="Search products by name or SKU">
           </form>
+          <a class="btn btn-primary btn-sm nav-action {{ 'active' if request.endpoint == 'sales_new' }}" href="{{ url_for('sales_new') }}">+ New sale</a>
           <a class="nav-bell" href="{{ url_for('low_stock') }}"
              aria-label="{{ low_stock_count or 0 }} low-stock items" title="{{ low_stock_count or 0 }} low-stock items">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>

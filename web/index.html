@@ -6,7 +6,7 @@
   <title>StockSense (online version)</title>
   <!-- the same Bootstrap, Chart.js and stylesheet as the Flask app (copied from ../static) -->
   <link href="vendor/bootstrap.min.css" rel="stylesheet">
-  <link href="css/style.css?v=overview" rel="stylesheet">
+  <link href="css/style.css?v=nav2" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23283593'/%3E%3Cpath d='M6 9l6-3 6 3v6l-6 3-6-3z' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -24,16 +24,23 @@
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="nav">
+        <!-- 5 pages people use every day, the rest grouped under "Analysis" so the bar stays short -->
         <ul class="navbar-nav">
           <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
           <li class="nav-item"><a class="nav-link" href="#products">Products</a></li>
-          <li class="nav-item"><a class="nav-link" href="#sale">New sale</a></li>
           <li class="nav-item"><a class="nav-link" href="#pos">Purchase orders</a></li>
           <li class="nav-item"><a class="nav-link" href="#low">Low stock</a></li>
-          <li class="nav-item"><a class="nav-link" href="#reports">Reports</a></li>
-          <li class="nav-item"><a class="nav-link" href="#insights">Insights</a></li>
-          <li class="nav-item"><a class="nav-link" href="#console">SQL console</a></li>
-          <li class="nav-item"><a class="nav-link" href="#data">Import CSV</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+               data-group="reports insights console data">Analysis</a>
+            <ul class="dropdown-menu" data-bs-theme="light">
+              <li><a class="dropdown-item" href="#reports">Reports<small>12 SQL queries with their results</small></a></li>
+              <li><a class="dropdown-item" href="#insights">Insights<small>8 business charts drawn with Python</small></a></li>
+              <li><a class="dropdown-item" href="#console">SQL console<small>run your own queries</small></a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#data">Import CSV<small>add products or sales from a file</small></a></li>
+            </ul>
+          </li>
           <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
         </ul>
         <div class="nav-tools ms-xl-auto">
@@ -41,6 +48,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
             <input class="form-control form-control-sm" type="search" id="navQ" placeholder="Search products" aria-label="Search products by name or SKU">
           </form>
+          <a class="btn btn-primary btn-sm nav-action" href="#sale">+ New sale</a>
           <a class="nav-bell" href="#low" id="bell" aria-label="Low-stock items">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <span class="count" id="bellCount" hidden></span>
@@ -1159,10 +1167,11 @@ function route() {
   charts = [];
   const name = (location.hash || '#dashboard').slice(1);
   const page = pages[name] ? name : 'dashboard';
-  document.querySelectorAll('#nav .nav-link').forEach(a => {
-    const active = a.getAttribute('href') === '#' + page;
+  document.querySelectorAll('#nav .nav-link, #nav .dropdown-item, #nav .nav-action').forEach(a => {
+    const active = a.dataset.group ? a.dataset.group.split(' ').includes(page)   // "Analysis" when one of its pages is open
+                                    : a.getAttribute('href') === '#' + page;
     a.classList.toggle('active', active);
-    if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (active && !a.dataset.group) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   bootstrap.Collapse.getInstance($('#nav'))?.hide();   // close the phone menu after choosing a page
   $('#flash').innerHTML = '';
