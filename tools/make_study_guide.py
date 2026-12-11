@@ -69,7 +69,7 @@ def parse_queries(text):
 
 MYSQL_Q = parse_queries(open(os.path.join(ROOT, "sql", "06_queries.sql"), encoding="utf-8").read())
 LITE_Q = parse_queries(open(os.path.join(ROOT, "web", "queries.txt"), encoding="utf-8").read())
-assert len(MYSQL_Q) == 20 and len(LITE_Q) == 20, (len(MYSQL_Q), len(LITE_Q))
+assert len(MYSQL_Q) == 39 and len(LITE_Q) == 39, (len(MYSQL_Q), len(LITE_Q))
 CHARTS = json.load(open(os.path.join(ROOT, "web", "charts", "charts.json"), encoding="utf-8"))["charts"]
 
 COUNTS = {t: db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in
@@ -188,8 +188,9 @@ ch1 = chapter(1, "The project in two minutes", "everyone", [
     "The tools we used and why",
 ], f"""
 <p class="lead">StockSense is a database-backed web application for a small <b>wholesale business in Bengaluru that sells socks
-and threads</b>. The business buys goods from manufacturers (<i>suppliers</i>), keeps them in <b>3 warehouses</b>
-(Bengaluru, Hubballi, Mysuru), and sells them to about 20 <b>retail shops</b> (<i>customers</i>) across Karnataka.</p>
+and threads</b>. The business buys goods from manufacturers (<i>suppliers</i>), keeps them in <b>4 warehouses</b>
+(Bengaluru, Hubballi, Mysuru, Mangaluru), and sells them to 45 <b>retail shops</b> (<i>customers</i>) in Karnataka and five
+neighbouring states.</p>
 
 <h2>The problem</h2>
 <p>Before StockSense, the owner kept everything in one big Excel sheet, a "sales register". Every row was an order, and the
@@ -209,18 +210,18 @@ causes real trouble:</p>
     ["Refill stock in time", "The Low stock page lists items at or below their reorder level, with the cheapest supplier and a suggested quantity"],
     ["Buy from suppliers", "Purchase orders; marking one <i>received</i> makes a trigger add the goods to stock"],
     ["Trace every change", "Every IN and OUT is written to an audit table, <code>stock_movement</code>, automatically"],
-    ["Answer business questions", "20 report queries and 8 Python charts (Insights page)"],
+    ["Answer business questions", "39 report queries and 8 Python charts (Insights page)"],
 ])}
 
 <h2>The numbers to remember</h2>
 <div class="stats">
   <div><b>12</b><span>tables</span></div><div><b>6</b><span>views</span></div><div><b>4</b><span>triggers</span></div>
-  <div><b>2 + 1</b><span>procedures + function</span></div><div><b>20</b><span>report queries</span></div><div><b>8</b><span>Python charts</span></div>
+  <div><b>2 + 1</b><span>procedures + function</span></div><div><b>39</b><span>report queries</span></div><div><b>8</b><span>Python charts</span></div>
 </div>
-<p>The sample data covers <b>12 months (December 2025 to November 2026)</b>: {COUNTS['product']} products in 7 categories,
+<p>The sample data covers <b>24 months (December 2024 to November 2026)</b>: {COUNTS['product']} products in {COUNTS['category']} categories,
 {COUNTS['supplier']} suppliers, {COUNTS['customer']} customer shops, {COUNTS['sales_order']} sales orders with {COUNTS['so_item']} order lines,
-{COUNTS['purchase_order']} purchase orders and {COUNTS['stock_movement']:,} stock movements. Total sales are about ₹21.8 lakh, with
-a profit of about ₹4.8 lakh.</p>
+{COUNTS['purchase_order']} purchase orders and {COUNTS['stock_movement']:,} stock movements, across {COUNTS['warehouse']} warehouses.
+Total sales are about ₹67.4 lakh, with a profit of about ₹14.2 lakh; year 2 sold 28.8% more than year 1.</p>
 
 <h2>Tools we used</h2>
 {table(["Layer", "Tool", "Why this one"], [
@@ -230,7 +231,7 @@ a profit of about ₹4.8 lakh.</p>
     ["Analysis", "pandas + matplotlib", "Turns SQL results into the 8 Insights charts"],
     ["Online version", "SQLite compiled to WebAssembly (sql.js)", "The same database running inside the browser, so anyone can try it without installing MySQL"],
 ])}
-{say("“StockSense is an inventory and supply-chain database for a socks-and-threads wholesaler in Bengaluru. It replaces an Excel register with 12 normalized tables in MySQL, keeps stock correct automatically using triggers and a transactional stored procedure, and answers business questions with 20 SQL reports and 8 charts, all through a Flask web app.”")}
+{say("“StockSense is an inventory and supply-chain database for a socks-and-threads wholesaler in Bengaluru. It replaces an Excel register with 12 normalized tables in MySQL, keeps stock correct automatically using triggers and a transactional stored procedure, and answers business questions with 39 SQL reports and 8 charts, all through a Flask web app.”")}
 """)
 
 # ---------------------------------------------------------------- 2
@@ -322,10 +323,10 @@ stock. The screenshots are from the online version; the Flask version looks the 
 <h2>The dashboard</h2>
 <p>The four cards answer the four questions an owner asks every morning:</p>
 {table(["Card", "What it shows", "Where the number comes from"], [
-    ["Total SKUs", "31 products, 22 of them sold in the last 30 days", "<code>COUNT(*)</code> on product; <code>COUNT(DISTINCT product_id)</code> on recent so_item rows"],
-    ["Inventory value", "₹10,22,220, down 8.4% from 30 days ago", "<code>SUM(quantity × cost_price)</code> over stock; the change comes from stock_movement"],
-    ["Low-stock items", "5, all 5 already on order", "view <code>v_low_stock</code>"],
-    ["Open purchase orders", "5 orders worth ₹1,12,800", "purchase_order with status PENDING, joined to po_item"],
+    ["Total SKUs", "61 active products, 47 of them sold in the last 30 days", "<code>COUNT(*)</code> on product; <code>COUNT(DISTINCT product_id)</code> on recent so_item rows"],
+    ["Inventory value", "₹17,70,570, up 0.3% from 30 days ago", "<code>SUM(quantity × cost_price)</code> over stock; the change comes from stock_movement"],
+    ["Low-stock items", "6, of which 5 are already on order", "view <code>v_low_stock</code>"],
+    ["Open purchase orders", "8 orders worth ₹2,20,080", "purchase_order with status PENDING, joined to po_item"],
 ])}
 <p>Below them: a bar chart of units into and out of stock per week (from <code>stock_movement</code>), a ring chart of units per
 warehouse (from <code>stock</code>), the items needing attention (from <code>v_low_stock</code>), and three sales charts (monthly
@@ -352,7 +353,7 @@ it. Deleting a product that was ever sold is <b>refused</b> by the database, bec
 {fig(shot("07_low_stock"), "Low stock: items at or below reorder level with a suggested order and preferred supplier", "wide")}
 
 <h2>Reports, Insights and About</h2>
-<p><b>Reports</b> runs any of the 20 queries from <code>sql/06_queries.sql</code> and shows the result next to the exact SQL that ran.
+<p><b>Reports</b> runs any of the 39 queries from <code>sql/06_queries.sql</code> and shows the result next to the exact SQL that ran.
 <b>Insights</b> shows the 8 Python charts with their findings. <b>About</b> lists the team and counts the database objects live from
 <code>information_schema</code>. The online version adds a <b>SQL console</b> (type any SELECT) and <b>Import CSV</b>.</p>
 {fig(shot("08_reports"), "Reports: choose a query, see its result and its SQL", "wide")}
@@ -721,7 +722,8 @@ WHERE cs.total_qty <= cs.reorder_level;''')}
 """)
 
 # ---------------------------------------------------------------- 10
-SECTIONS = {"Q01": "A. Joins", "Q07": "B. Subqueries", "Q12": "C. Aggregation: GROUP BY and HAVING", "Q17": "D. CTE and window functions"}
+SECTIONS = {"Q01": "A. Joins", "Q07": "B. Subqueries", "Q12": "C. Aggregation: GROUP BY and HAVING", "Q17": "D. CTE and window functions",
+            "Q21": "E. Conditions in WHERE", "Q27": "F. CASE, set operations and ALL", "Q34": "G. More GROUP BY, dates and window functions"}
 EXPLAIN = {
     "Q01": "Joins each product to its category and calls our function <code>fn_profit_margin</code> inside the SELECT.",
     "Q02": "Five tables joined in a chain: order → customer, warehouse, lines → product. <code>LIMIT 15</code> keeps the latest lines.",
@@ -743,6 +745,25 @@ EXPLAIN = {
     "Q18": "<code>RANK() OVER (PARTITION BY category ORDER BY revenue DESC)</code> ranks products within each category without collapsing rows.",
     "Q19": "<code>SUM(revenue) OVER (ORDER BY sale_month)</code> is a running total.",
     "Q20": "<code>LAG(revenue)</code> reads the previous month's value, so growth % can be computed row by row.",
+    "Q21": "<code>BETWEEN 300 AND 500</code> includes both ends. AND is applied before OR, so the brackets around the OR are needed: without them every Knitting Wool item would come back, whatever its price.",
+    "Q22": "In LIKE, <code>%</code> means any text and <code>_</code> exactly one character, so <code>'__-ANK-%'</code> means two letters, then -ANK-, then anything. NOT LIKE removes the white ones.",
+    "Q23": "NULL means \"not known\", so <code>gstin = NULL</code> is never true; only <code>IS NULL</code> finds the missing values. <code>COALESCE</code> shows a label instead of NULL.",
+    "Q24": "<code>IN (...)</code> is a short way to write several ORs; the date BETWEEN keeps only October 2026.",
+    "Q25": "Date conditions: still PENDING and the expected date is before the last day of the data. <code>DATEDIFF</code> gives the days overdue.",
+    "Q26": "<code>is_active = FALSE</code> picks discontinued products; HAVING keeps only those that still hold stock.",
+    "Q27": "A searched CASE gives each product a stock status; the CASE is in a derived table so the outer query can GROUP BY its result.",
+    "Q28": "A simple CASE compares one value (the state) with each WHEN. The tax is computed, not stored, like the order total.",
+    "Q29": "The CTE totals each category per year using CASE inside SUM; <code>NULLIF(x, 0)</code> turns 0 into NULL, so a new category gives NULL instead of a divide-by-zero error.",
+    "Q30": "LEFT JOIN keeps shops with no orders; their NULL total fails every WHEN and falls to ELSE.",
+    "Q31": "<code>UNION ALL</code> stacks three different queries into one list. Each part must have the same number of columns with matching types.",
+    "Q32": "IN and NOT IN with subqueries compare the two years; UNION joins the new and lost shops into one result.",
+    "Q33": "<code>&gt; ALL (subquery)</code> is true only if the price beats every value the subquery returns, i.e. beats its maximum.",
+    "Q34": "<code>HAVING COUNT(*) &gt; 1</code> keeps products with more than one supplier; MAX − MIN gives the price gap.",
+    "Q35": "<code>DAYNAME</code> and <code>DAYOFWEEK</code> group orders by weekday; DAYOFWEEK keeps Monday-to-Saturday order.",
+    "Q36": "<code>ROW_NUMBER()</code> numbers products 1, 2, 3 … inside each warehouse; the outer query keeps rows 1 to 3 (top-N per group).",
+    "Q37": "<code>NTILE(4)</code> splits the shops into four groups of nearly equal size by total purchases (quartiles).",
+    "Q38": "CASE inside SUM splits each supplier's deliveries into year 1 and year 2 in one pass, so the two years can be compared side by side.",
+    "Q39": "A condition on an aggregate must go in HAVING: <code>MIN(order_date) &gt;= '2025-10-01'</code> keeps products whose first sale came late.",
 }
 qparts = []
 for qid in sorted(MYSQL_Q):
@@ -761,12 +782,12 @@ for qid in sorted(MYSQL_Q):
   <p class="qx">{EXPLAIN[qid]}</p>
   {res}
 </div>""")
-ch10 = chapter(10, "The 20 report queries", "Ayush Das Kathbaniya", [
+ch10 = chapter(10, "The 39 report queries", "Ayush Das Kathbaniya", [
     "Every query: the business question, the SQL, the idea it shows, and its result",
-    "Joins, subqueries, aggregation, CTEs and window functions",
+    "Joins, subqueries, aggregation, CTEs, window functions and every kind of condition",
     "The differences professors like to test",
 ], f"""
-<p>All 20 queries are in <code>sql/06_queries.sql</code>, grouped by SQL concept. The Reports page reads that file, so the SQL shown on
+<p>All 39 queries are in <code>sql/06_queries.sql</code>, grouped by SQL concept. The Reports page reads that file, so the SQL shown on
 screen is exactly the SQL that ran. Results below are from the sample data (first rows only). "Last N days" is counted back
 from the latest order in the data, so the results don't change with today's date.</p>
 <h2>Differences to know cold</h2>
@@ -776,7 +797,10 @@ from the latest order in the data, so the results don't change with today's date
     ["IN vs EXISTS", "IN compares to a list of values (Q07); EXISTS only asks whether any row exists and stops at the first (Q10)"],
     ["Subquery vs correlated subquery", "A plain subquery runs once; a correlated one uses outer columns and runs once per outer row (Q09)"],
     ["GROUP BY vs window function", "GROUP BY collapses each group to one row; a window function keeps every row and adds a computed column (Q18–Q20)"],
-    ["RANK vs DENSE_RANK vs ROW_NUMBER", "Ties: RANK gives 1,1,3; DENSE_RANK gives 1,1,2; ROW_NUMBER gives 1,2,3"],
+    ["RANK vs DENSE_RANK vs ROW_NUMBER", "Ties: RANK gives 1,1,3; DENSE_RANK gives 1,1,2; ROW_NUMBER gives 1,2,3 (Q36)"],
+    ["= NULL vs IS NULL", "Any comparison with NULL is unknown, never true; use IS NULL / IS NOT NULL (Q23)"],
+    ["UNION vs UNION ALL", "UNION removes duplicate rows (extra work); UNION ALL keeps every row (Q31, Q32)"],
+    ["Simple CASE vs searched CASE", "Simple: CASE x WHEN 'a' THEN …; searched: CASE WHEN condition THEN … (Q28, Q27)"],
 ])}
 {trap("NOT IN with a subquery that returns even one NULL gives no rows at all, because “x NOT IN (1, NULL)” is never true. Q08 is safe because customer_id in sales_order is NOT NULL. NOT EXISTS does not have this problem.")}
 {''.join(qparts)}
@@ -937,19 +961,22 @@ for i, c in enumerate(CHARTS, 1):
 {fig(asset('web/charts/' + c['id'] + '.png'), 'SQL used: ' + esc(c['concept']), 'chartimg')}
 <p><b>Finding:</b> {esc(c['insight'])}</p></div>""")
 ch13 = chapter(13, "Data analysis: the sample data and 8 insights", "B R Adithya", [
-    "How the 12 months of sample data were made",
+    "How the 24 months of sample data were made",
     "The 8 business charts and what each one tells the owner",
 ], f"""
 <h2>Where the data comes from</h2>
 <p>The sample data is not random rows. <code>tools/generate_seed.py</code> runs a small <b>day-by-day simulation</b> of the business from
-1 December 2025 to 28 November 2026 and writes <code>sql/02_seed.sql</code>:</p>
-<ol><li>Fixed master data: 7 categories, 31 products, 6 suppliers, 3 warehouses, 20 shops.</li>
-<li>About 250 sales orders spread over the year with real seasonal patterns: a winter peak, a Diwali peak, a school-reopening peak.</li>
+1 December 2024 to 28 November 2026 and writes <code>sql/02_seed.sql</code>:</p>
+<ol><li>Fixed master data: 10 categories, 63 products, 10 suppliers, 4 warehouses, 45 shops in Karnataka and 5 other states.</li>
+<li>About 875 sales orders over two years with real seasonal patterns: a winter peak, a Diwali peak, a school-reopening peak,
+and about 29% growth in the second year.</li>
 <li>Each day it receives purchase orders due that day, ships that day's sales from stock, and on review days raises purchase
 orders for anything running low.</li>
 <li>Every stock change is also written to <code>stock_movement</code>, so opening stock + IN − OUT always equals the final stock.</li></ol>
-<p>Patterns were built in on purpose, so the analysis has something to find: Ludhiana Woollen Mills is usually late; 3 products never
-sell; woollen socks spike in winter; a 3% price rise on 1 July 2026. <code>random.seed(42)</code> makes the output identical every time.</p>
+<p>Patterns were built in on purpose, so the analysis has something to find: Ludhiana Woollen Mills is usually late; one supplier
+improves and another gets worse in year 2; 4 products never sell; a short-lived fad product; discontinued and newly launched lines;
+a fourth warehouse opened in June 2026; shops without a GSTIN; a shop lost after year 1 and new shops in year 2; overdue purchase
+orders; woollen socks spike in winter; a 3% price rise every July. <code>random.seed(42)</code> makes the output identical every time.</p>
 {plain("Each chart below starts as an SQL query. Python (pandas) receives the rows, does a little arithmetic like running totals, and matplotlib draws the picture. SQL fetches and summarises; Python only draws.")}
 <h2>The 8 insights</h2>
 {''.join(chart_parts)}
@@ -1096,15 +1123,15 @@ ch17 = chapter(17, "The five-minute demo script", "everyone", [
 <code>web</code> folder, run <code>python -m http.server 8765</code> and open <code>http://localhost:8765</code>). Practise this exact
 order at least twice.</p>
 {table(["#", "Do this", "Say this"], [
-    ["1", "Open the <b>Dashboard</b>", "“This is the owner's morning view: 31 products, ₹10.2 lakh of stock, 5 items low on stock, all 5 already on order. The charts show stock in and out per week and stock per warehouse.”"],
-    ["2", "Open <b>Products</b>, search “thermal”", "“Products come from the view v_current_stock, which joins products, categories and stock across all three warehouses.”"],
+    ["1", "Open the <b>Dashboard</b>", "“This is the owner's morning view: 61 active products, ₹17.7 lakh of stock, 6 items low on stock, 5 of them already on order. The charts show stock in and out per week and stock per warehouse.”"],
+    ["2", "Open <b>Products</b>, search “thermal”", "“Products come from the view v_current_stock, which joins products, categories and stock across all four warehouses.”"],
     ["3", "Try to <b>delete</b> a product that was sold", "“MySQL refuses: so_item references it with ON DELETE RESTRICT, so sales history can never be lost.”"],
     ["4", "<b>+ New sale</b> → <i>Fill the “not enough stock” example</i> → Place order", "“Line 2 asks for 25 Zari Thread Gold, but Mysuru has 0. Trigger 1 raised an error with SIGNAL, and the procedure rolled back the whole order, including line 1. Nothing was saved: that is atomicity.”"],
     ["5", "Change the quantity to one that fits → Place order", "“Now the order is saved. Look at Latest stock movements on the right: trigger 2 has already reduced stock and written OUT rows.”"],
     ["6", "<b>Purchase orders</b> → Mark received on a PENDING one", "“Trigger 4 adds every line to stock with an upsert and logs IN movements; trigger 3 fills the received date.”"],
     ["7", "<b>Low stock</b>", "“This is the view v_low_stock, built on v_current_stock. It suggests how much to order and from the cheapest supplier.”"],
     ["8", "<b>Analysis → Reports</b>, run Q18 and open Show SQL", "“Every report shows its SQL. Q18 uses the window function RANK() OVER PARTITION BY category.”"],
-    ["9", "<b>Analysis → Insights</b>", "“SQL summarises the data, Python draws it. For example, Ludhiana Woollen Mills is on time only 40% of the time, so orders to them should go earlier.”"],
+    ["9", "<b>Analysis → Insights</b>", "“SQL summarises the data, Python draws it. For example, Ludhiana Woollen Mills is on time only 14% of the time, so orders to them should go earlier.”"],
     ["10", "<b>About</b>", "“The object counts are read live from information_schema: 12 tables, 6 views, 4 triggers, 2 procedures, 1 function.”"],
 ])}
 {trap("If MySQL refuses to start during the viva, don't panic: switch to the online version, which has the same tables, views, triggers and data, and say so.")}
@@ -1158,13 +1185,13 @@ ch18 = chapter(18, "Glossary", "", ["Every technical term in this guide, in one 
 # ---------------------------------------------------------------- 19  viva questions
 Q = [
  ("About the project", [
-  ("Explain your project in one minute.", "StockSense is an inventory and supply-chain database for a socks-and-threads wholesaler in Bengaluru with 3 warehouses, about 20 retail customers and 6 suppliers. It replaces an Excel register with 12 normalized tables in MySQL. Stock is kept correct automatically by triggers and a transactional stored procedure, and 20 SQL reports plus 8 charts answer business questions. A Flask web app is the front end."),
+  ("Explain your project in one minute.", "StockSense is an inventory and supply-chain database for a socks-and-threads wholesaler in Bengaluru with 4 warehouses, 45 retail customers and 10 suppliers. It replaces an Excel register with 12 normalized tables in MySQL. Stock is kept correct automatically by triggers and a transactional stored procedure, and 39 SQL reports plus 8 charts answer business questions. A Flask web app is the front end."),
   ("Why did you choose this topic?", "Inventory is a real problem for small Indian wholesalers who still use registers or Excel, and it naturally needs every DBMS topic in the syllabus: entities with M:N relationships, constraints, transactions (a sale touches 4 tables), triggers for stock, and analysis queries."),
   ("Who are the users of your system?", "The owner (dashboard, insights, reports), the sales clerk (new sale), and the store-keeper (purchase orders, receiving goods, low stock)."),
   ("What problem does the old Excel register have?", "Repeating groups in cells, the same shop and product details typed again and again, update/insert/delete anomalies, no rules stopping wrong data, no all-or-nothing saving, and slow answers to questions."),
   ("What is the most important feature of your project?", "Stock can never become wrong: a sale goes through one stored procedure in a transaction, a BEFORE trigger refuses lines without enough stock, an AFTER trigger reduces stock and logs it, and a failure anywhere rolls back the whole order."),
-  ("Is the data real?", "No. It is generated by our Python script as a day-by-day simulation of 12 months, with realistic seasonal patterns and some deliberate problems (a late supplier, items that never sell), so the analysis has real things to find. random.seed(42) makes it reproducible."),
-  ("How many tables, views, triggers and procedures do you have?", "12 tables, 6 views, 4 triggers, 2 stored procedures, 1 function, 20 report queries, 6 extra indexes."),
+  ("Is the data real?", "No. It is generated by our Python script as a day-by-day simulation of 24 months, with realistic seasonal patterns and some deliberate problems (a late supplier, items that never sell), so the analysis has real things to find. random.seed(42) makes it reproducible."),
+  ("How many tables, views, triggers and procedures do you have?", "12 tables, 6 views, 4 triggers, 2 stored procedures, 1 function, 39 report queries, 6 extra indexes."),
   ("What did you learn from this project?", "How a design moves from an ER diagram to normalized tables, and that the database itself should enforce business rules (constraints, triggers, transactions) rather than the application."),
  ]),
  ("Database basics", [
@@ -1279,7 +1306,7 @@ Q = [
   ("What is the online version?", "The same app running fully in the browser: sql.js is SQLite compiled to WebAssembly, loaded with the same schema, data, views and triggers. Procedures are replaced by JavaScript transactions."),
  ]),
  ("Analysis and insights", [
-  ("Give three insights from your data.", "December was the peak month at ₹3.02 lakh; Ludhiana Woollen Mills is on time only 40% of the time; about ₹2.79 lakh is stuck in 4 slow-moving products."),
+  ("Give three insights from your data.", "December is the peak month (₹5.14 lakh in Dec 2025) and sales grew 28.8% in year 2; Ludhiana Woollen Mills is on time only 14% of the time; about ₹2.77 lakh is stuck in 6 products that have not sold in 180 days."),
   ("What is ABC analysis?", "Ranking products by revenue: A items bring most of it (here 17 products give 80.6%), C items little. A items must never run out."),
   ("How did you compute supplier on-time %?", "The view v_supplier_performance: for RECEIVED POs, SUM(CASE WHEN received_date <= expected_date THEN 1 ELSE 0 END) divided by COUNT, with NULLIF to avoid dividing by zero."),
   ("What is dead stock and how did you find it?", "Stock that isn't selling. Q17 uses a CTE for each product's last sale date and keeps products with stock and no sale in 180 days."),
@@ -1317,9 +1344,9 @@ rev = """
 <section class="chapter rev" id="rev">
   <h1 data-toc="R">One-page revision sheet</h1>
   <div class="revgrid">
-   <div><h3>The project</h3><p>Socks-and-threads wholesaler, Bengaluru. 3 warehouses, 20 shops, 6 suppliers, 31 products, 7 categories.
-   12 months of data, Dec 2025 to Nov 2026. Sales ₹21.8 L, profit ₹4.8 L.</p></div>
-   <div><h3>Counts</h3><p>12 tables · 6 views · 4 triggers · 2 procedures · 1 function · 20 queries · 8 charts · 6 extra indexes</p></div>
+   <div><h3>The project</h3><p>Socks-and-threads wholesaler, Bengaluru. 4 warehouses, 45 shops, 10 suppliers, 63 products, 10 categories.
+   24 months of data, Dec 2024 to Nov 2026. Sales ₹67.4 L, profit ₹14.2 L, year 2 +28.8%.</p></div>
+   <div><h3>Counts</h3><p>12 tables · 6 views · 4 triggers · 2 procedures · 1 function · 39 queries · 8 charts · 6 extra indexes</p></div>
    <div><h3>12 tables</h3><p>category, product, supplier, product_supplier, warehouse, stock, customer, purchase_order, po_item,
    sales_order, so_item, stock_movement</p></div>
    <div><h3>ER</h3><p>8 entities, 10 relationships (4 M:N → junction tables). Weak: order lines. Aggregation: STOCK. Derived: order_total.</p></div>
@@ -1327,10 +1354,10 @@ rev = """
    <div><h3>Sale flow</h3><p>CALL place_sales_order → START TRANSACTION → sales_order → so_item → trigger 1 checks stock (SIGNAL) → trigger 2 reduces stock + OUT log → COMMIT, or EXIT HANDLER ROLLBACK + RESIGNAL.</p></div>
    <div><h3>Purchase flow</h3><p>CALL receive_purchase_order → UPDATE status RECEIVED → trigger 3 sets date / blocks closed POs → trigger 4 upserts stock + IN log.</p></div>
    <div><h3>Views</h3><p>v_current_stock, v_low_stock (view on a view), v_order_totals, v_monthly_sales, v_supplier_performance, v_product_sales</p></div>
-   <div><h3>Query concepts</h3><p>Q01–06 joins (Q03 LEFT JOIN IS NULL, Q05 self join) · Q07–11 subqueries (IN, NOT IN, correlated, EXISTS, derived) · Q12–16 GROUP BY/HAVING/CASE · Q17 CTE · Q18 RANK · Q19 running SUM · Q20 LAG</p></div>
+   <div><h3>Query concepts</h3><p>Q01–06 joins (Q03 LEFT JOIN IS NULL, Q05 self join) · Q07–11 subqueries (IN, NOT IN, correlated, EXISTS, derived) · Q12–16 GROUP BY/HAVING/CASE · Q17 CTE · Q18 RANK · Q19 running SUM · Q20 LAG · Q21–26 BETWEEN, LIKE, IS NULL, IN, dates · Q27–33 CASE, UNION, ALL · Q34–39 HAVING, weekday, ROW_NUMBER, NTILE</p></div>
    <div><h3>Delete rules</h3><p>CASCADE: order → its lines, product → supplier links. RESTRICT: sold/purchased product, customer with orders, supplier with POs, stock history.</p></div>
    <div><h3>Errors Flask maps</h3><p>1644 SIGNAL · 1451 FK restrict · 1062 duplicate · 3819 CHECK</p></div>
-   <div><h3>Headline insights</h3><p>December peak ₹3.02 L · Ludhiana 40% on time · ₹2.79 L slow stock · top 3 shops = 47% of revenue · woollen socks: 77% of sales in Nov–Jan</p></div>
+   <div><h3>Headline insights</h3><p>December peak ₹5.14 L · Ludhiana 14% on time · ₹2.77 L dead stock · top 3 shops = 30% of revenue · woollen socks: 75% of sales in Nov–Jan</p></div>
    <div><h3>Stack</h3><p>MySQL 8 · Python Flask · mysql-connector (no ORM, %s parameters) · Jinja2 · Bootstrap 5 · Chart.js · pandas + matplotlib · sql.js online</p></div>
    <div><h3>Team</h3><p>Chirag: ER + normalization · Ayush: schema, views, queries · Adithya: triggers, procedures, insights · Gagan: frontend + backend. Guide: Antara Roy Choudhury.</p></div>
   </div>

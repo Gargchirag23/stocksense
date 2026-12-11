@@ -1,6 +1,6 @@
 # 1. ER Model – StockSense
 
-StockSense models a small wholesale business in Bengaluru that buys **socks and threads** from manufacturers (suppliers), stores them in **3 warehouses**, and sells them to **retail shops** (customers).
+StockSense models a small wholesale business in Bengaluru that buys **socks and threads** from manufacturers (suppliers), stores them in **4 warehouses**, and sells them to **retail shops** (customers).
 
 ## 1.1 Entities
 

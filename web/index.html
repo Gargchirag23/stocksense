@@ -34,7 +34,7 @@
             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
                data-group="reports insights console data">Analysis</a>
             <ul class="dropdown-menu" data-bs-theme="light">
-              <li><a class="dropdown-item" href="#reports">Reports<small>20 SQL queries with their results</small></a></li>
+              <li><a class="dropdown-item" href="#reports">Reports<small>39 SQL queries with their results</small></a></li>
               <li><a class="dropdown-item" href="#insights">Insights<small>8 business charts drawn with Python</small></a></li>
               <li><a class="dropdown-item" href="#console">SQL console<small>run your own queries</small></a></li>
               <li><hr class="dropdown-divider"></li>
@@ -108,7 +108,7 @@ const TABLES = ['category', 'product', 'supplier', 'product_supplier', 'warehous
 
 const SAVE_KEY = 'stocksense-db-v1';   // localStorage key for the saved database
 let db;                                // the sql.js database
-let QUERIES = [];                      // the 20 report queries + views
+let QUERIES = [];                      // the 39 report queries + views
 let charts = [];                       // Chart.js charts on the current page
 
 // ---------------------------------------------------------------------
@@ -429,7 +429,7 @@ pages.dashboard = () => {
         <thead><tr><th>SKU</th><th>Product</th><th>Preferred supplier</th><th class="num">On hand</th><th class="num">Reorder level</th><th>Status</th></tr></thead>
         <tbody>${attentionRows}</tbody></table></div>
     </div>
-    <h2 class="section-title">Sales <span class="text-secondary fw-normal fs-6">${inr(revenue)} in the last 12 months</span></h2>
+    <h2 class="section-title">Sales <span class="text-secondary fw-normal fs-6">${inr(revenue)} over 24 months (Dec 2024 to Nov 2026)</span></h2>
     <div class="row g-3">
       <div class="col-12"><div class="card"><div class="card-body">
         <div class="card-head"><h2 class="card-heading">Monthly revenue and profit</h2><span class="card-source m-0">from view v_monthly_sales</span></div>
@@ -841,7 +841,7 @@ pages.reports = id => {
     result = `<div class="alert alert-danger">${esc(e.message)}</div>`;
   }
   $('#view').innerHTML = `
-    ${pageHead('Reports', 'The 20 analysis queries from <code>sql/06_queries.sql</code>, plus the views. Pick one to run it on this database.')}
+    ${pageHead('Reports', 'The 39 analysis queries from <code>sql/06_queries.sql</code>, plus the views. Pick one to run it on this database.')}
     <div class="mb-3" style="max-width: 48rem">
       <label class="form-label" for="rq">Query</label>
       <select class="form-select" id="rq">${QUERIES.map(x => `<option value="${x.id}" ${x === q ? 'selected' : ''}>${esc(x.id)}. ${esc(x.title)}</option>`).join('')}</select>
@@ -1192,7 +1192,7 @@ addEventListener('hashchange', route);
 function parseQueries(text) {
   const result = [];
   let current = null;
-  for (const line of text.split('\n')) {
+  for (const line of text.split(/\r?\n/)) {             // works with Windows (CRLF) line endings too
     const header = line.match(/^-- (Q\d+)\.\s+(.*)$/);
     if (header) {
       current = { id: header[1], title: header[2].trim(), question: '', concept: '', lines: [], done: false };
@@ -1265,7 +1265,7 @@ $('#reset').onclick = async e => {
   b.textContent = 'Reset to original data';
   try { localStorage.removeItem(SAVE_KEY); } catch (err) { /* storage blocked */ }
   await boot(false);
-  flash('The database was reset to the original 12 months of data.', true);
+  flash('The database was reset to the original 24 months of data.', true);
 };
 
 boot(true).catch(e => { $('#loading').textContent = 'Could not start the database: ' + e.message; });

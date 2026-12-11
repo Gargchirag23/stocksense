@@ -2,7 +2,7 @@
 
 **DBMS Micro Project** · B.Tech CSE, 2nd year · BMS College of Engineering (VTU)
 
-StockSense is a database for a small **wholesale business in Bengaluru that sells socks and threads**. The business buys from 6 manufacturers (Tiruppur, Ludhiana, Surat, Kolkata, Erode, Ahmedabad), stores goods in 3 warehouses (Bengaluru, Hubballi, Mysuru) and sells to 20 retail shops. It tracks stock, purchase orders and sales orders, and **analyses 12 months of data** to find useful insights.
+StockSense is a database for a small **wholesale business in Bengaluru that sells socks and threads**. The business buys from 10 manufacturers (Tiruppur, Ludhiana, Surat, Kolkata, Erode, Ahmedabad, Bhiwandi, Coimbatore, Panipat, Bengaluru), stores goods in 4 warehouses (Bengaluru, Hubballi, Mysuru, Mangaluru) and sells to 45 retail shops in 6 states. It tracks stock, purchase orders and sales orders, and **analyses 24 months of data** to find useful insights.
 
 | Layer | Technology |
 |---|---|
@@ -14,7 +14,7 @@ StockSense is a database for a small **wholesale business in Bengaluru that sell
 
 ## Online version (no installation)
 
-`web/` holds a browser version of the same app: the same tables, triggers, views and 20 queries, running on SQLite (sql.js) inside the browser. Its results match the MySQL version row for row on the seed data. It is published as a private link (share it from the page's Share menu). To run it locally, serve the folder and open it (`python -m http.server` inside `web/`, then go to http://localhost:8000). Opening the file directly will not work, because the browser blocks loading the database files from disk.
+`web/` holds a browser version of the same app: the same tables, triggers, views and 39 queries, running on SQLite (sql.js) inside the browser. Its results match the MySQL version row for row on the seed data. It is published as a private link (share it from the page's Share menu). To run it locally, serve the folder and open it (`python -m http.server` inside `web/`, then go to http://localhost:8000). Opening the file directly will not work, because the browser blocks loading the database files from disk.
 
 The **Import CSV** tab replaces any or all of the 12 tables with your own data: name each file after its table (`product.csv`, `customer.csv`, …), use the tab's "Download CSV" files as templates, and upload. The whole import is one transaction, so a bad value or a broken id link cancels it and shows the file and line. Triggers are paused while loading, like the seed data, so put current quantities in `stock.csv`.
 
@@ -29,14 +29,14 @@ stocksense/
 ├── .env.example              ← copy to .env and put your MySQL password
 ├── app.py                    ← Flask routes (all pages)
 ├── db.py                     ← MySQL connection + query helpers
-├── report_queries.py         ← reads the 20 queries from sql/06_queries.sql for the Reports page
+├── report_queries.py         ← reads the 39 queries from sql/06_queries.sql for the Reports page
 ├── sql/                      ← RUN IN THIS ORDER
 │   ├── 01_schema.sql         ← 12 tables, PK/FK/UNIQUE/CHECK/DEFAULT, indexes
-│   ├── 02_seed.sql           ← sample data (Dec-2025 → Nov-2026)
+│   ├── 02_seed.sql           ← sample data (Dec-2024 → Nov-2026)
 │   ├── 03_views.sql          ← 6 views
 │   ├── 04_triggers.sql       ← 4 triggers
 │   ├── 05_procedures.sql     ← 2 procedures + 1 function
-│   └── 06_queries.sql        ← 20 analysis queries
+│   └── 06_queries.sql        ← 39 analysis queries
 ├── templates/                ← HTML pages (Jinja2)
 ├── static/                   ← CSS + Bootstrap + Chart.js
 ├── tools/generate_seed.py    ← script that generated 02_seed.sql (for reference)
@@ -71,7 +71,7 @@ mysql -u root -p stocksense < sql\06_queries.sql
 >
 > **Using MySQL Workbench instead?** Open each file (*File → Open SQL Script*) in the same order and click ⚡ *Execute*.
 >
-> **Why this order?** The seed data (step 2) is loaded **before** the triggers (step 4). Otherwise the triggers would subtract the 12 months of history from stock a second time.
+> **Why this order?** The seed data (step 2) is loaded **before** the triggers (step 4). Otherwise the triggers would subtract the 24 months of history from stock a second time.
 >
 > **To reset everything later**, just run the files again. `01_schema.sql` drops and re-creates the database.
 
@@ -106,7 +106,7 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 | New Sale | `/sales/new` | `CALL place_sales_order()`, TRANSACTION + ROLLBACK, triggers (stock check with SIGNAL, stock reduce, audit log) |
 | Purchase Orders | `/purchase-orders` | `CALL receive_purchase_order()`, AFTER UPDATE trigger adds stock |
 | Low Stock | `/low-stock` | `SELECT * FROM v_low_stock` (view on a view + correlated subquery) |
-| Reports | `/reports` | All 20 queries + 5 views, with a **Show SQL** button |
+| Reports | `/reports` | All 39 queries + 5 views, with a **Show SQL** button |
 | Insights | `/insights` | 8 business charts (ABC analysis, stock cover, suppliers, seasonality …) drawn **live from MySQL with pandas + matplotlib**; the online version shows them for the sample data |
 | About | `/about` | Team, ER diagram, and a live count of tables, views, triggers and routines from `information_schema` |
 
@@ -166,5 +166,5 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 | [docs/StockSense_Project_Report.docx](docs/StockSense_Project_Report.docx) | Full project report (Word, 37 pages). Fill in names/USNs, then right-click the table of contents → Update Field |
 
 ## Data at a glance
-31 products · 7 categories · 6 suppliers · 3 warehouses · 20 shops · 250 sales orders (813 lines) · 88 purchase orders · 1,040 stock movements · revenue ₹21.83 lakh.
-The sample data is generated by `tools/generate_seed.py` (fixed random seed, so it gives the same data every time). It includes deliberate patterns for the analysis: a late supplier, dead stock, winter and festive peaks, and items below reorder level.
+63 products · 10 categories · 10 suppliers · 4 warehouses · 45 shops in 6 states · 875 sales orders (2,824 lines) · 346 purchase orders · 3,648 stock movements · revenue ₹67.37 lakh over 24 months (Dec-2024 to Nov-2026).
+The sample data is generated by `tools/generate_seed.py` (fixed random seed, so it gives the same data every time). It includes deliberate patterns for the analysis: a late supplier, suppliers that got better or worse in the second year, dead stock, discontinued products, new launches and a one-winter fad item, winter and festive peaks, a warehouse that opened mid-year, shops from other states (IGST) and without a GSTIN, lost and new customers, overdue purchase orders, and items below reorder level. Queries Q21 to Q39 show these conditions (BETWEEN, LIKE, IS NULL, IN, CASE, UNION, ALL, HAVING, ROW_NUMBER, NTILE and more).

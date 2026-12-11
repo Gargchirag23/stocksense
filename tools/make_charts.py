@@ -288,6 +288,7 @@ def chart_portfolio(db):
 # =====================================================================
 SQL_SUPPLIER = """SELECT supplier, pos_received, on_time, late, on_time_pct, avg_delay_days
 FROM v_supplier_performance
+WHERE pos_received > 0
 ORDER BY on_time_pct"""
 
 
@@ -446,7 +447,7 @@ def chart_season(db):
     rows = -(-n // cols)
     fig, axes = plt.subplots(rows, cols, figsize=(9, 2.35 * rows + 0.4), sharex=True)
     axes = axes.ravel()
-    labels = [p.strftime("%b") for p in m.index]
+    labels = [p.strftime("%b %y") for p in m.index]
     x = range(len(m))
     peaks = {}
     for ax, cat in zip(axes, order):
@@ -525,7 +526,7 @@ def chart_customers(db):
         "concept": "Three-table JOIN, COUNT(DISTINCT), SUM with GROUP BY, ORDER BY",
         "sql": SQL_CUST,
         "insight": (f"The top 3 customers give {t3:.1f}% of revenue and the top 10 give {t10:.1f}%, led by "
-                    f"{d.shop_name[0]} ({d.revenue[0] / total * 100:.1f}%). With nearly half the revenue from 3 of "
+                    f"{d.shop_name[0]} ({d.revenue[0] / total * 100:.1f}%). With {t3:.0f}% of revenue from just 3 of "
                     f"{len(d)} shops, losing one of them would hurt badly: they deserve priority delivery and "
                     f"credit terms, and the next customers are worth growing to spread the risk."),
     }

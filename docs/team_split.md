@@ -57,7 +57,7 @@ Every member owns one part, builds or polishes it, and must be able to **explain
 1. What the business is and what problem StockSense solves (2 sentences)
 2. The 12 table names and how a sale flows: `sales_order` → `so_item` → trigger → `stock` + `stock_movement`
 3. What a PK, FK, view, trigger and transaction are (one line each)
-4. Three headline insights: **December peak ₹3.02 L**, **Ludhiana 40% on-time**, **₹2.79 L dead stock**
+4. Three headline insights: **December peak ₹5.14 L**, **Ludhiana 14% on-time**, **₹2.77 L dead stock**
 5. How to run the project (README steps)
 
 ## Suggested timeline (2 weeks)

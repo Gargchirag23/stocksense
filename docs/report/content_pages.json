@@ -2,15 +2,15 @@
  "1. Problem Statement": 1,
  "2. Design": 3,
  "3. Implementation": 8,
- "4. Output": 40,
- "5. Conclusion": 47,
- "6. References": 48,
+ "4. Output": 52,
+ "5. Conclusion": 59,
+ "6. References": 60,
  "2.1 ER Diagram": 3,
  "2.2 Schema Diagram": 4,
  "2.3 Normalization": 5,
  "3.1 Table Creation (DDL)": 8,
  "3.2 Data Insertion (DML)": 10,
  "3.3 SQL Queries and Data Analysis": 14,
- "3.4 Frontend and Backend": 31,
- "3.5 Data Analysis with Python": 34
+ "3.4 Frontend and Backend": 42,
+ "3.5 Data Analysis with Python": 45
 }

@@ -390,34 +390,74 @@ def describe_from_schema(schema):
 # Written content
 # =====================================================================
 INSIGHTS = {
-    "Q01": "31 products in 7 categories. Margins range from 20% to 27.8%, so no item is sold near cost "
+    "Q01": "63 products in 10 categories. Margins range from 20% to 27.8%, so no item is sold near cost "
            "(the CHECK constraint selling_price >= cost_price guarantees that).",
-    "Q02": "The latest orders came from shops in Mangaluru, Bengaluru and Belagavi, shipped from all three warehouses; "
-           "one order often has several products, which is why sales are stored as order lines (so_item).",
-    "Q03": "Three products have never been sold (Rainbow Toe Socks, Compression Running Socks Blue, Silk Embroidery "
-           "Thread Silver). They are clearance candidates and should not be re-ordered.",
-    "Q04": "Tiruppur Knitwear has 2 deliveries pending; the LEFT JOIN still lists Ludhiana and Surat with 0, which an "
-           "INNER JOIN would have hidden.",
-    "Q05": "White and Black Cotton Ankle Socks are bought together in 30 orders, so they can be sold as a combo pack.",
-    "Q06": "Thermal Socks Black has two suppliers: Ludhiana (cheaper) and Tiruppur (faster), so the business can "
-           "switch supplier when one is late.",
-    "Q07": "18 of the 20 shops buy woollen or thermal socks; these are the shops to contact before the winter season.",
-    "Q08": "Three shops (Tumakuru, Kolar and Gadag) have not ordered in 60 days and need a follow-up call.",
-    "Q09": "12 products are priced above their own category's average, for example Rainbow Toe Socks at "
-           "₹560 against a ₹400 category average.",
-    "Q10": "Five of the six suppliers were late at least once; only Kolkata Thread House always delivered on time.",
-    "Q11": "Ganesh Hosiery has the highest average order value (₹12,676), well above the overall average.",
-    "Q12": "Cotton Socks earn the most revenue (33.3% share) but have the lowest margin (19.7%); Embroidery Thread is "
-           "small but the most profitable (25.5%).",
-    "Q13": "Thermal Socks Grey is the top earner (₹1,90,131) even though it sells only in winter.",
-    "Q14": "Five shops crossed ₹1 lakh in purchases; Sri Lakshmi Textiles leads with ₹3,97,628.",
-    "Q15": "Bengaluru Central holds the most stock (1,385 units, ₹5.62 lakh) and Mysuru the least (411 units); "
-           "every warehouse has a few items at 0 (min_qty = 0).",
-    "Q16": "Ludhiana Woollen Mills is on time only 40% of the time (worst delay 13 days), and it supplies the winter stock.",
-    "Q17": "Four items worth ₹2,78,950 at cost have not sold in 180 days: money locked in dead stock.",
-    "Q18": "RANK() picks the best seller in every category, e.g. Cotton Formal Socks Grey in Cotton Socks.",
-    "Q19": "Revenue builds steadily to ₹21.83 lakh by November 2026; December and January alone bring ₹5.83 lakh.",
-    "Q20": "Revenue fell 44.3% in February as winter ended and rose again in October and November for the festive season.",
+    "Q02": "The latest orders came from Bengaluru, Kasaragod (Kerala) and Anantapur (Andhra Pradesh) shops, shipped from "
+           "the Bengaluru and the new Mangaluru warehouse; one order often has several products, which is why sales are "
+           "stored as order lines (so_item).",
+    "Q03": "Four products have never been sold: three old slow items (Rainbow Toe Socks, Compression Running Socks Blue, "
+           "Silk Embroidery Thread Silver) and Organic Cotton Socks White, a new arrival from October 2026.",
+    "Q04": "Ludhiana Woollen Mills has 3 deliveries pending; the LEFT JOIN still lists five suppliers with 0 "
+           "(including Bengaluru Trims & Threads, which has never received an order), which an INNER JOIN would hide.",
+    "Q05": "White and Black Cotton Ankle Socks are bought together in 75 orders, and White and Black sewing thread in 68, "
+           "so they can be sold as combo packs.",
+    "Q06": "17 products have two or three suppliers, for example Thermal Socks Black from Ludhiana (cheaper) and "
+           "Tiruppur (more reliable), so the business can switch supplier when one is late.",
+    "Q07": "34 of the 45 shops buy woollen or thermal socks; these are the shops to contact before the winter season.",
+    "Q08": "Ten shops have not ordered in the last 60 days, including two newly registered shops that have never "
+           "ordered (Belur Road Traders and Sakleshpur Hosiery) - NOT IN also returns customers with no orders at all.",
+    "Q09": "25 products are priced above their own category's average, for example Rainbow Toe Socks at "
+           "₹560 against a ₹375 Cotton Socks average.",
+    "Q10": "Eight of the ten suppliers were late at least once; Coimbatore Bamboo Textiles was always on time and "
+           "Bengaluru Trims & Threads has no deliveries yet, so EXISTS is false for both.",
+    "Q11": "Nine shops beat the overall average order value of ₹7,699; Sri Lakshmi Textiles leads with ₹12,799 per order.",
+    "Q12": "Cotton Socks bring the most revenue (30.1% share) but have the lowest margin (18.8%); Embroidery Thread "
+           "is smaller but the most profitable (24.8%).",
+    "Q13": "Cotton Ankle Socks Black is the top earner (₹3.65 lakh); three winter items (Thermal Grey, Black and Navy) "
+           "are in the top 7 even though they sell only in winter.",
+    "Q14": "Five shops crossed ₹2 lakh in purchases; Sri Lakshmi Textiles leads with ₹9.60 lakh.",
+    "Q15": "Bengaluru Central holds the most stock (2,730 units, ₹10.27 lakh). Mangaluru, opened in June 2026, keeps only "
+           "29 of the 63 products (product_lines = 29).",
+    "Q16": "Ludhiana Woollen Mills is on time only 13.6% of the time (worst delay 14 days), and it supplies the winter stock.",
+    "Q17": "Six items worth ₹2.77 lakh at cost have not sold in 180 days: never-sold items, the neon socks that stopped "
+           "selling in April and the LED socks fad that ended in February.",
+    "Q18": "RANK() picks the best seller in every category, e.g. Cotton Ankle Socks Black in Cotton Socks and "
+           "Bamboo Ankle Socks in the new Bamboo category.",
+    "Q19": "Revenue builds to ₹67.37 lakh over 24 months: ₹29.44 lakh in year 1 and ₹37.93 lakh in year 2 (28.8% growth).",
+    "Q20": "Revenue falls about 42% every February as winter ends, and jumps in October for the festive season (+109% in 2025, +36% in 2026).",
+    "Q21": "19 active socks and wool products sell between ₹300 and ₹500 - the mid-price range most shops buy. "
+           "The brackets around the OR are essential; without them every Knitting Wool item would be returned.",
+    "Q22": "Five ankle socks are not white; the pattern '__-ANK-%' matches the SKU code, so it also finds the bamboo and "
+           "sports ankle socks whose names differ.",
+    "Q23": "Ten shops have no GSTIN and get small credit limits (₹25,000 to ₹80,000); 'gstin = NULL' would return nothing.",
+    "Q24": "Eight orders came from shops in five other states in October 2026 - these are billed with IGST.",
+    "Q25": "Six purchase orders are past their expected date; three are from Ludhiana Woollen Mills, up to 16 days late, "
+           "just as winter demand peaks.",
+    "Q26": "Two discontinued lines still hold 120 units worth ₹16,020; they should be cleared at a discount.",
+    "Q27": "42 products are healthy, 5 are low and 1 is out of stock, but 13 overstocked products hold ₹10.05 lakh - more "
+           "than half of all stock value.",
+    "Q28": "Karnataka shops pay CGST + SGST; shops in Kerala, Andhra Pradesh and Goa pay IGST. The 5% tax is computed, "
+           "not stored, like the order total.",
+    "Q29": "Elastic & Tapes doubled (109% growth) and Embroidery Thread grew 61%; Bamboo socks have no year-1 sales, "
+           "so NULLIF gives NULL instead of a divide-by-zero error.",
+    "Q30": "3 Gold shops (over ₹3 lakh), 26 Silver, 14 Bronze and 2 shops with no orders yet: the LEFT JOIN keeps them, and their "
+           "NULL total falls through every WHEN to ELSE.",
+    "Q31": "22 alerts in one list: 6 low-stock items, 6 overdue purchase orders and 10 shops to call - three different "
+           "queries stacked with UNION ALL.",
+    "Q32": "Five shops started buying in year 2 (four of them served by the new Mangaluru warehouse) and one shop, Raichur "
+           "Hosiery, was lost after year 1.",
+    "Q33": "16 products cost more than the dearest cotton sock (₹560), mostly woollen socks and premium threads.",
+    "Q34": "17 products have more than one supplier; for Thermal Socks the gap is ₹32.40 per dozen, worth checking "
+           "against the cheaper supplier's late deliveries.",
+    "Q35": "Monday is the busiest day (242 orders, about twice any other day) because shops are closed on Sunday and "
+           "order first thing on Monday; there are no Sunday rows at all.",
+    "Q36": "Cotton Ankle Socks Black is the best seller in three warehouses; Mysuru's top item is sewing thread, "
+           "because many of its shops are tailors.",
+    "Q37": "The 11 shops in the top quarter each bought over ₹1.6 lakh; NTILE(4) splits the 43 buying shops into four "
+           "groups of nearly equal size.",
+    "Q38": "Panipat Wool Traders improved from 44% to 100% on time, while Surat Synthetic Yarns fell from 80% to 67%; "
+           "Ludhiana is still the worst.",
+    "Q39": "The LED light-up socks sold for only four months (a fad); the bamboo socks launched in 2026 are still selling.",
 }
 
 PAGE_LIST = [  # (text, level) as on the sample's CONTENT page
@@ -451,9 +491,9 @@ def build_body(data, img):
     # ------------------------------------------------------------- 1. PROBLEM STATEMENT
     x.append(chapter("PROBLEM STATEMENT", first=True))
     x.append(body("StockSense is a database for a small **wholesale business in Bengaluru that sells socks and threads**. "
-                  "The business buys from 6 manufacturers (in Tiruppur, Ludhiana, Surat, Kolkata, Erode and Ahmedabad), "
-                  "keeps the goods in 3 warehouses (Bengaluru, Hubballi and Mysuru) and sells them to 20 retail shops "
-                  "across Karnataka."))
+                  "The business buys from 10 manufacturers (in Tiruppur, Ludhiana, Surat, Kolkata, Erode, Ahmedabad, "
+                  "Bhiwandi, Coimbatore, Panipat and Bengaluru), keeps the goods in 4 warehouses (Bengaluru, Hubballi, "
+                  "Mysuru and Mangaluru) and sells them to 45 retail shops in Karnataka and five neighbouring states."))
     x.append(body("Today such a business usually keeps everything in one large Excel sheet or a paper register. The same "
                   "shop and product details are typed again on every order, stock is counted by hand, nobody notices "
                   "when an item is about to run out, and questions like \"which supplier is always late?\" or \"which "
@@ -468,8 +508,8 @@ def build_body(data, img):
               "in a normalized (BCNF) MySQL database with all integrity constraints.",
               "Keep the stock correct automatically: triggers reduce stock on every sale, add stock when a purchase "
               "order is received, block a sale when there is not enough stock, and log every movement.",
-              "Analyse 12 months of data (December 2025 to November 2026) with 20 SQL queries and 6 views to find "
-              "insights: best sellers, seasonal peaks, late suppliers, dead stock and top customers.",
+              "Analyse 24 months of data (December 2024 to November 2026) with 39 SQL queries and 6 views to find "
+              "insights: best sellers, seasonal peaks, year-over-year growth, late suppliers, dead stock and top customers.",
               "Provide a web application (Python Flask) for daily work: product management, new sales, purchase "
               "orders, low-stock alerts and reports."]:
         x.append(bullet(t))
@@ -479,7 +519,7 @@ def build_body(data, img):
                   "stock)."))
     x.append(body("**Main functions:** add, edit, search and delete products; place a sales order as one transaction; "
                   "receive a purchase order; see items below their reorder level with the cheapest supplier; run the "
-                  "20 analysis queries with their SQL; and view a dashboard of revenue, stock value and trends."))
+                  "39 analysis queries with their SQL; and view a dashboard of revenue, stock value and trends."))
     x.append(body(f"**Data:** {counts['product']} products in {counts['category']} categories, {counts['supplier']} "
                   f"suppliers, {counts['warehouse']} warehouses, {counts['customer']} shops, {counts['sales_order']} "
                   f"sales orders ({counts['so_item']} order lines), {counts['purchase_order']} purchase orders and "
@@ -584,8 +624,10 @@ def build_body(data, img):
     x.append(section("3.2 Data Insertion (DML)"))
     x.append(body("The sample data is in `sql/02_seed.sql`. It was generated by `tools/generate_seed.py` with a fixed "
                   "random seed, so it is the same on every run, and it contains deliberate patterns for the analysis: "
-                  "a winter peak, a festive peak, one late supplier, dead stock and items below the reorder level. "
-                  "The seed is loaded **before** the triggers are created, so the 12 months of history do not change "
+                  "a winter peak, a festive peak, a late supplier, suppliers that improved or got worse, dead stock, "
+                  "discontinued and newly launched products, a warehouse opened mid-year, shops from other states and "
+                  "without a GSTIN, lost and new customers, overdue purchase orders and items below the reorder level. "
+                  "The seed is loaded **before** the triggers are created, so the 24 months of history do not change "
                   "the stock a second time."))
     x.append(table(["Table", "Rows"], [[t, counts[t]] for t in tables], widths=[3000, 1500], sz=20,
                    align=["left", "right"]))
@@ -602,10 +644,11 @@ def build_body(data, img):
         x.append(table(cols, rows, sz=16))
 
     x.append(section("3.3 SQL Queries and Data Analysis"))
-    x.append(body("`sql/06_queries.sql` holds 20 queries, each answering a business question. Together they cover "
+    x.append(body("`sql/06_queries.sql` holds 39 queries, each answering a business question. Together they cover "
                   "joins (inner, left, self, multi-table), nested and correlated subqueries, EXISTS and NOT EXISTS, "
-                  "aggregate functions with GROUP BY and HAVING, CTEs, window functions (RANK, SUM OVER, LAG), "
-                  "views, triggers and stored routines. Each query is shown with its output and what it tells us."))
+                  "aggregate functions with GROUP BY and HAVING, CTEs, window functions (RANK, ROW_NUMBER, NTILE, "
+                  "SUM OVER, LAG), and every kind of condition: BETWEEN, LIKE, IS NULL, IN, ALL, CASE, UNION and "
+                  "date conditions. Each query is shown with its output and what it tells us."))
     mysql_qs = split_queries(read("sql/06_queries.sql"))
     lite_qs = {q["id"]: q for q in split_queries(read("web/queries.txt"))}
     for k, q in enumerate(mysql_qs, 1):
@@ -679,7 +722,7 @@ def build_body(data, img):
               "**New Sale:** places an order through `CALL place_sales_order()`; the triggers check and reduce stock.",
               "**Purchase Orders:** lists orders and marks one received through `CALL receive_purchase_order()`.",
               "**Low Stock:** reads the view `v_low_stock` with the cheapest supplier for each item.",
-              "**Reports:** runs any of the 20 queries or 5 views and shows the SQL behind it.",
+              "**Reports:** runs any of the 39 queries or 5 views and shows the SQL behind it.",
               "**About:** team details, the ER diagram and a live count of tables, views, triggers and routines."]:
         x.append(bullet(t))
     db_src = read("db.py")
@@ -715,18 +758,21 @@ def build_body(data, img):
     x.append(chapter("CONCLUSION"))
     x.append(body("StockSense shows the full path of a database project: a real problem, an ER design, mapping to 12 "
                   "relations, normalization to BCNF, implementation in MySQL with constraints, views, triggers and "
-                  "stored procedures, 20 analysis queries, and a Flask web application that the staff of a small "
+                  "stored procedures, 39 analysis queries, and a Flask web application that the staff of a small "
                   "wholesale business could use every day."))
     x.append(subsection("Key insights from the data"))
-    for t in ["The business sold ₹21.83 lakh in 12 months; December is the peak month and revenue drops by 44% in February.",
-              "Cotton Socks bring a third of the revenue, but Embroidery Thread has the best margin (25.5%).",
-              "Ludhiana Woollen Mills delivers on time only 40% of the time, and it supplies the winter stock.",
-              "₹2.79 lakh of stock (27% of all stock value) has not sold in 180 days.",
-              "Three shops make up almost half of the sales, which is a concentration risk."]:
+    for t in ["The business sold ₹67.37 lakh in 24 months and grew 28.8% from year 1 to year 2; December is the peak "
+              "month and revenue drops by about 42% every February.",
+              "Cotton Socks bring 30% of the revenue, but Embroidery Thread has the best margin (24.8%); Elastic & Tapes "
+              "grew fastest (109%).",
+              "Ludhiana Woollen Mills delivers on time only 13.6% of the time, and it supplies the winter stock; Panipat "
+              "Wool Traders improved to 100% in year 2.",
+              "₹2.77 lakh of stock has not sold in 180 days, and 13 overstocked products hold over half of all stock value.",
+              "The top 3 shops give 30% of the sales, which is a concentration risk."]:
         x.append(bullet(t))
     x.append(subsection("Limitations"))
     for t in ["There is no login, so every user can do everything.",
-              "Returns, payments and GST invoices are not handled.",
+              "Returns and payments are not handled, and GST is only calculated in a report (Query 28), not stored on invoices.",
               "The analysis runs on demand; there are no automatic alerts by SMS or e-mail."]:
         x.append(bullet(t))
     x.append(subsection("Future enhancements"))

@@ -8,7 +8,7 @@ Pages
     /sales/new                New Sale    - calls stored procedure place_sales_order
     /purchase-orders          POs         - list + "Mark Received" (fires trigger)
     /low-stock                Low Stock   - data from view v_low_stock
-    /reports                  Reports     - run any of the 20 analysis queries, see the SQL
+    /reports                  Reports     - run any of the 39 analysis queries, see the SQL
     /insights                 Insights    - 8 business charts drawn live with pandas + matplotlib
     /about                    About       - team, tech stack, ER diagram, database objects
 

@@ -1,5 +1,5 @@
 """
-report_queries.py - loads the 20 analysis queries from sql/06_queries.sql
+report_queries.py - loads the 39 analysis queries from sql/06_queries.sql
 
 So the web page shows EXACTLY the same SQL that is in the .sql file
 (one source of truth - if you edit the file, the page changes too).

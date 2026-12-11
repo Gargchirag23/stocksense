@@ -12,7 +12,7 @@
 - Table of contents · List of figures · List of tables
 
 ### Abstract (½ page)
-A small Bengaluru wholesaler of socks and threads manages stock across 3 warehouses, 6 suppliers and 20 retail shops on paper or in spreadsheets, which leads to stock-outs, dead stock and no view of supplier reliability. StockSense is a normalized MySQL 8 database (12 tables, 6 views, 4 triggers, 2 procedures, 1 function) with a Flask web interface, loaded with 12 months of realistic data. Analysis of that data found that December is the peak month (₹3.02 lakh), one supplier delivers on time only 40% of the time, ₹2.79 lakh (27%) of stock is dead, and 3 shops make up 47% of revenue.
+A small Bengaluru wholesaler of socks and threads manages stock across 4 warehouses, 10 suppliers and 45 retail shops on paper or in spreadsheets, which leads to stock-outs, dead stock and no view of supplier reliability. StockSense is a normalized MySQL 8 database (12 tables, 6 views, 4 triggers, 2 procedures, 1 function) with a Flask web interface, loaded with 24 months of realistic data. Analysis of that data with 39 queries found that sales grew 28.8% in the second year, December is the peak month (₹5.14 lakh), one supplier delivers on time only 14% of the time, ₹2.77 lakh of stock is dead, and 3 shops make up 30% of revenue.
 
 ### Chapter 1 – Introduction
 1.1 Background: wholesale distribution of hosiery and threads in Karnataka
@@ -56,7 +56,7 @@ A small Bengaluru wholesaler of socks and threads manages stock across 3 warehou
 6.4 Frontend: page descriptions
 
 ### Chapter 7 – SQL Queries  ← `sql/06_queries.sql`
-For each of the 20 queries: business question → SQL → output (screenshot or first rows) → concept.
+For each of the 39 queries: business question → SQL → output (screenshot or first rows) → concept.
 Group the queries as Joins (Q1–6), Subqueries (Q7–11), Aggregation (Q12–16) and Advanced (Q17–20).
 
 ### Chapter 8 – Data Analysis & Insights  ← `docs/insights.md`
