@@ -35,12 +35,12 @@ PROJECT = {
     "department": "Dept. of CSE",
     "college": "BMS College of Engineering",
     "year": "2026-27",
-    "guide": "[Guide's name]",
+    "guide": "Antara Roy, Associate Professor, Dept. of CSE",
     "team": [
-        {"name": "[Member 1 name]", "usn": "[USN]", "role": "ER model and normalization"},
-        {"name": "[Member 2 name]", "usn": "[USN]", "role": "Schema, views and queries"},
-        {"name": "[Member 3 name]", "usn": "[USN]", "role": "Triggers, procedures and insights"},
-        {"name": "[Member 4 name]", "usn": "[USN]", "role": "Frontend and backend"},
+        {"name": "Chirag Garg", "usn": "1BF25CS067", "role": "ER model and normalization"},
+        {"name": "Ayush Das Kathbaniya", "usn": "1BF25CS058", "role": "Schema, views and queries"},
+        {"name": "B R Adithya", "usn": "1BF25CS060", "role": "Triggers, procedures and insights"},
+        {"name": "Gagan Gowda S", "usn": "1BF25CS089", "role": "Frontend and backend"},
     ],
 }
 

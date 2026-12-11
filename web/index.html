@@ -74,12 +74,12 @@ const PROJECT = {
   department: 'Dept. of CSE',
   college: 'BMS College of Engineering',
   year: '2026-27',
-  guide: "[Guide's name]",
+  guide: "Antara Roy, Associate Professor, Dept. of CSE",
   team: [
-    { name: '[Member 1 name]', usn: '[USN]', role: 'ER model and normalization' },
-    { name: '[Member 2 name]', usn: '[USN]', role: 'Schema, views and queries' },
-    { name: '[Member 3 name]', usn: '[USN]', role: 'Triggers, procedures and insights' },
-    { name: '[Member 4 name]', usn: '[USN]', role: 'Frontend and backend' },
+    { name: 'Chirag Garg', usn: '1BF25CS067', role: 'ER model and normalization' },
+    { name: 'Ayush Das Kathbaniya', usn: '1BF25CS058', role: 'Schema, views and queries' },
+    { name: 'B R Adithya', usn: '1BF25CS060', role: 'Triggers, procedures and insights' },
+    { name: 'Gagan Gowda S', usn: '1BF25CS089', role: 'Frontend and backend' },
   ],
 };
 
@@ -919,7 +919,10 @@ pages.about = () => {
       </div></div></div>
       <div class="col-lg-8"><div class="card h-100"><div class="card-body">
         <h2 class="card-heading mb-3">ER diagram</h2>
-        <img class="er-img" src="img/er-diagram.png" alt="ER diagram of the 12 StockSense tables and their relationships">
+        <a href="img/er-diagram.svg" target="_blank" rel="noopener" title="Open full size">
+          <img class="er-img" src="img/er-diagram.svg" alt="ER diagram in Chen notation: 8 entities and 10 relationships of StockSense">
+        </a>
+        <p class="card-source mt-2 mb-0">Chen notation. Click the diagram to open it full size.</p>
       </div></div></div>
       <div class="col-lg-4">
         <h2 class="card-heading">Rows in each table</h2>

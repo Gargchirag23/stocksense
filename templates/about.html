@@ -53,8 +53,11 @@
   <div class="col-lg-8">
     <div class="card h-100"><div class="card-body">
       <h2 class="card-heading mb-3">ER diagram</h2>
-      <img class="er-img" src="{{ url_for('static', filename='img/er-diagram.png') }}"
-           alt="ER diagram of the 12 StockSense tables and their relationships">
+      <a href="{{ url_for('static', filename='img/er-diagram.svg') }}" target="_blank" rel="noopener" title="Open full size">
+        <img class="er-img" src="{{ url_for('static', filename='img/er-diagram.svg') }}"
+             alt="ER diagram in Chen notation: 8 entities and 10 relationships of StockSense">
+      </a>
+      <p class="card-source mt-2 mb-0">Chen notation. Click the diagram to open it full size.</p>
     </div></div>
   </div>
 

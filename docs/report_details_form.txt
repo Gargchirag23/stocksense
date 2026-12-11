@@ -1,0 +1,48 @@
+STOCKSENSE REPORT - DETAILS FORM
+Fill in everything after the colons, then paste the whole form back in the chat.
+Leave a line blank if it doesn't apply (e.g. if your team has 3 members, leave member 4 blank).
+
+---------------------------------------------------------------
+1. TEAM MEMBERS (in the order they should appear on the cover)
+---------------------------------------------------------------
+Member 1 name :Chirag Garg 
+Member 1 USN  :1BF25CS067
+Member 2 name :Ayush ad 
+Member 2 USN  :
+Member 3 name :
+Member 3 USN  :
+Member 4 name :
+Member 4 USN  :
+
+---------------------------------------------------------------
+2. GUIDE
+---------------------------------------------------------------
+Guide name (with title, e.g. Dr. / Prof. / Mrs.) :
+Guide designation (e.g. Assistant Professor)    :
+Department (press Enter to keep "CSE")           : CSE
+
+---------------------------------------------------------------
+3. COVER PAGE (the defaults are already filled in - change only if wrong)
+---------------------------------------------------------------
+Project title    : StockSense - Inventory & Supply Chain Analytics
+Course name      : Database Management Systems
+Course code      : 26CS3IPDBM
+Semester         : Third
+Academic year    : 2026-27
+
+---------------------------------------------------------------
+4. QUERY OUTPUTS - pick one (type A or B)
+---------------------------------------------------------------
+A = run every query on your own MySQL and put the real output in the report.
+    For this, first create the .env file with your MySQL password
+    (copy .env.example to .env and fill DB_PASSWORD), and run the 6 sql files.
+    I never see the password - the project's own db.py reads it.
+B = use the online version's data (same tables, same results row for row).
+Your choice :B
+
+---------------------------------------------------------------
+5. OPTIONAL
+---------------------------------------------------------------
+Any extra book / website you referred to (one per line, or leave blank) :
+
+Anything you want changed in the report (or leave blank) :

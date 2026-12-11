@@ -1,0 +1,232 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1379' height='1900' viewBox='0 0 1379 1900' font-family='Segoe UI, Arial, sans-serif'>
+<g transform='translate(0 1900) rotate(-90)'>
+<rect width='100%' height='100%' fill='#ffffff'/>
+<text x='40' y='46' font-size='24' font-weight='700' fill='#1d2433'>StockSense: normalization</text>
+<text x='40' y='70' font-size='13' fill='#5f6b7a'>The owner's single sales register, normalized step by step into the tables of 01_schema.sql (details: docs/normalization.md)</text>
+<text x='40' y='122' font-size='17' font-weight='700' fill='#1d2433'>A. Functional dependencies in SALES_1NF</text>
+<text x='40' y='144' font-size='12.5' fill='#5f6b7a'>Key = (order_no, sku). Arrows above the row: full dependency. Below: partial dependencies (break 2NF) and transitive dependencies (break 3NF).</text>
+<rect x='60.0' y='250' width='88.2' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='104.1' y='272' text-anchor='middle' font-size='13' fill='#1d2433' text-decoration='underline' font-weight='700'>order_no</text>
+<rect x='148.2' y='250' width='51.8' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='174.2' y='272' text-anchor='middle' font-size='13' fill='#1d2433' text-decoration='underline' font-weight='700'>sku</text>
+<rect x='200.1' y='250' width='51.8' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='226.0' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>qty</text>
+<rect x='251.9' y='250' width='102.8' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='303.3' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>unit_price</text>
+<rect x='354.7' y='250' width='102.8' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='406.1' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>order_date</text>
+<rect x='457.5' y='250' width='102.8' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='508.9' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>shop_phone</text>
+<rect x='560.3' y='250' width='95.5' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='608.1' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>shop_name</text>
+<rect x='655.8' y='250' width='95.5' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='703.6' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>shop_city</text>
+<rect x='751.4' y='250' width='117.4' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='810.0' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>product_name</text>
+<rect x='868.7' y='250' width='124.6' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='931.0' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>category_name</text>
+<rect x='993.4' y='250' width='124.6' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='1055.7' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>category_desc</text>
+<rect x='1118.0' y='250' width='102.8' height='34' fill='#ffffff' stroke='#1d2433' stroke-width='1.3'/>
+<text x='1169.4' y='272' text-anchor='middle' font-size='13' fill='#1d2433'>cost_price</text>
+<line x1='104.1' y1='216' x2='303.3' y2='216' stroke='#2e7d32' stroke-width='1.6'/>
+<line x1='104.1' y1='250' x2='104.1' y2='216' stroke='#2e7d32' stroke-width='1.6'/>
+<line x1='174.2' y1='250' x2='174.2' y2='216' stroke='#2e7d32' stroke-width='1.6'/>
+<line x1='226.0' y1='216' x2='226.0' y2='240' stroke='#2e7d32' stroke-width='1.6'/>
+<polygon points='221.0,240 231.0,240 226.0,249' fill='#2e7d32'/>
+<line x1='303.3' y1='216' x2='303.3' y2='240' stroke='#2e7d32' stroke-width='1.6'/>
+<polygon points='298.3,240 308.3,240 303.3,249' fill='#2e7d32'/>
+<line x1='303.3' y1='216' x2='1238.8' y2='216' stroke='#2e7d32' stroke-width='1' stroke-dasharray='3 3'/>
+<text x='1244.8' y='220' font-size='12' font-weight='600' fill='#2e7d32'>FD5 full: (order_no, sku) → qty, unit_price</text>
+<line x1='90.1' y1='314' x2='494.9' y2='314' stroke='#b26a00' stroke-width='1.6'/>
+<line x1='90.1' y1='284' x2='90.1' y2='314' stroke='#b26a00' stroke-width='1.6'/>
+<line x1='392.1' y1='314' x2='392.1' y2='294' stroke='#b26a00' stroke-width='1.6'/>
+<polygon points='387.1,294 397.1,294 392.1,285' fill='#b26a00'/>
+<line x1='494.9' y1='314' x2='494.9' y2='294' stroke='#b26a00' stroke-width='1.6'/>
+<polygon points='489.9,294 499.9,294 494.9,285' fill='#b26a00'/>
+<line x1='494.9' y1='314' x2='1238.8' y2='314' stroke='#b26a00' stroke-width='1' stroke-dasharray='3 3'/>
+<text x='1244.8' y='318' font-size='12' font-weight='600' fill='#b26a00'>FD1 partial: order_no → order_date, shop_phone</text>
+<line x1='188.2' y1='346' x2='1183.4' y2='346' stroke='#b26a00' stroke-width='1.6'/>
+<line x1='188.2' y1='284' x2='188.2' y2='346' stroke='#b26a00' stroke-width='1.6'/>
+<line x1='824.0' y1='346' x2='824.0' y2='294' stroke='#b26a00' stroke-width='1.6'/>
+<polygon points='819.0,294 829.0,294 824.0,285' fill='#b26a00'/>
+<line x1='945.0' y1='346' x2='945.0' y2='294' stroke='#b26a00' stroke-width='1.6'/>
+<polygon points='940.0,294 950.0,294 945.0,285' fill='#b26a00'/>
+<line x1='1183.4' y1='346' x2='1183.4' y2='294' stroke='#b26a00' stroke-width='1.6'/>
+<polygon points='1178.4,294 1188.4,294 1183.4,285' fill='#b26a00'/>
+<line x1='1183.4' y1='346' x2='1238.8' y2='346' stroke='#b26a00' stroke-width='1' stroke-dasharray='3 3'/>
+<text x='1244.8' y='350' font-size='12' font-weight='600' fill='#b26a00'>FD3 partial: sku → product_name, category_name, cost_price</text>
+<line x1='520.9' y1='378' x2='715.6' y2='378' stroke='#c62828' stroke-width='1.6'/>
+<line x1='520.9' y1='284' x2='520.9' y2='378' stroke='#c62828' stroke-width='1.6'/>
+<line x1='620.1' y1='378' x2='620.1' y2='294' stroke='#c62828' stroke-width='1.6'/>
+<polygon points='615.1,294 625.1,294 620.1,285' fill='#c62828'/>
+<line x1='715.6' y1='378' x2='715.6' y2='294' stroke='#c62828' stroke-width='1.6'/>
+<polygon points='710.6,294 720.6,294 715.6,285' fill='#c62828'/>
+<line x1='715.6' y1='378' x2='1238.8' y2='378' stroke='#c62828' stroke-width='1' stroke-dasharray='3 3'/>
+<text x='1244.8' y='382' font-size='12' font-weight='600' fill='#c62828'>FD2 transitive: shop_phone → shop_name, shop_city</text>
+<line x1='941.0' y1='410' x2='1065.7' y2='410' stroke='#c62828' stroke-width='1.6'/>
+<line x1='941.0' y1='284' x2='941.0' y2='410' stroke='#c62828' stroke-width='1.6'/>
+<line x1='1065.7' y1='410' x2='1065.7' y2='294' stroke='#c62828' stroke-width='1.6'/>
+<polygon points='1060.7,294 1070.7,294 1065.7,285' fill='#c62828'/>
+<line x1='1065.7' y1='410' x2='1238.8' y2='410' stroke='#c62828' stroke-width='1' stroke-dasharray='3 3'/>
+<text x='1244.8' y='414' font-size='12' font-weight='600' fill='#c62828'>FD4 transitive: category_name → category_desc</text>
+<text x='40' y='470' font-size='17' font-weight='700' fill='#1d2433'>B. Decomposition, one normal form at a time</text>
+<text x='40' y='510' font-size='16' font-weight='700' fill='#283593'>UNF</text>
+<text x='40' y='530' font-size='12' fill='#5f6b7a'>repeating groups in one cell</text>
+<text x='470' y='510' font-size='16' font-weight='700' fill='#283593'>1NF</text>
+<text x='470' y='530' font-size='12' fill='#5f6b7a'>atomic values, key (order_no, sku)</text>
+<text x='930' y='510' font-size='16' font-weight='700' fill='#283593'>2NF</text>
+<text x='930' y='530' font-size='12' fill='#5f6b7a'>no partial dependency</text>
+<text x='1400' y='510' font-size='16' font-weight='700' fill='#283593'>3NF and BCNF</text>
+<text x='1400' y='530' font-size='12' fill='#5f6b7a'>no transitive dependency; every determinant is a key</text>
+<rect x='40' y='550' width='330' height='189' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='40' y='550' width='330' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='41' y='570' width='328' height='8' fill='#e8eaf6'/>
+<text x='52' y='569' font-size='13.5' font-weight='700' fill='#1d2433'>SALES_REGISTER</text>
+<text x='52' y='597' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>order_no</text>
+<text x='52' y='616' font-size='12.5' fill='#1d2433'>order_date</text>
+<text x='52' y='635' font-size='12.5' fill='#1d2433'>shop_name</text>
+<text x='52' y='654' font-size='12.5' fill='#1d2433'>shop_city</text>
+<text x='52' y='673' font-size='12.5' fill='#1d2433'>shop_phone</text>
+<text x='52' y='692' font-size='12.5' fill='#1d2433'>items { sku, product, category, qty, price } ...</text>
+<text x='52' y='711' font-size='12.5' fill='#1d2433'>supplier_details { name (city) } ...</text>
+<text x='52' y='729' font-size='11' fill='#5f6b7a'>one row per order, lists inside cells</text>
+<rect x='470' y='550' width='300' height='264' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='470' y='550' width='300' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='471' y='570' width='298' height='8' fill='#e8eaf6'/>
+<text x='482' y='569' font-size='13.5' font-weight='700' fill='#1d2433'>SALES_1NF</text>
+<text x='482' y='597' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>order_no</text>
+<text x='482' y='616' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>sku</text>
+<text x='482' y='635' font-size='12.5' fill='#1d2433'>order_date</text>
+<text x='482' y='654' font-size='12.5' fill='#1d2433'>shop_phone</text>
+<text x='482' y='673' font-size='12.5' fill='#1d2433'>shop_name</text>
+<text x='482' y='692' font-size='12.5' fill='#1d2433'>shop_city</text>
+<text x='482' y='711' font-size='12.5' fill='#1d2433'>product_name</text>
+<text x='482' y='730' font-size='12.5' fill='#1d2433'>category_name</text>
+<text x='482' y='749' font-size='12.5' fill='#1d2433'>category_desc</text>
+<text x='482' y='768' font-size='12.5' fill='#1d2433'>cost_price</text>
+<text x='482' y='787' font-size='12.5' fill='#1d2433'>qty</text>
+<text x='482' y='806' font-size='12.5' fill='#1d2433'>unit_price</text>
+<rect x='470' y='834' width='300' height='150' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='470' y='834' width='300' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='471' y='854' width='298' height='8' fill='#e8eaf6'/>
+<text x='482' y='853' font-size='13.5' font-weight='700' fill='#1d2433'>PRODUCT_SUPPLIER_1NF</text>
+<text x='482' y='881' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>sku</text>
+<text x='482' y='900' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>supplier_gstin</text>
+<text x='482' y='919' font-size='12.5' fill='#1d2433'>supplier_name</text>
+<text x='482' y='938' font-size='12.5' fill='#1d2433'>supplier_city</text>
+<text x='482' y='957' font-size='12.5' fill='#1d2433'>supply_price</text>
+<text x='482' y='976' font-size='12.5' fill='#1d2433'>lead_time_days</text>
+<rect x='930' y='550' width='300' height='131' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='930' y='550' width='300' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='931' y='570' width='298' height='8' fill='#e8eaf6'/>
+<text x='942' y='569' font-size='13.5' font-weight='700' fill='#1d2433'>ORDER_2NF</text>
+<text x='942' y='597' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>order_no</text>
+<text x='942' y='616' font-size='12.5' fill='#1d2433'>order_date</text>
+<text x='942' y='635' font-size='12.5' fill='#1d2433'>shop_phone</text>
+<text x='942' y='654' font-size='12.5' fill='#1d2433'>shop_name</text>
+<text x='942' y='673' font-size='12.5' fill='#1d2433'>shop_city</text>
+<rect x='930' y='695' width='300' height='112' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='930' y='695' width='300' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='931' y='715' width='298' height='8' fill='#e8eaf6'/>
+<text x='942' y='714' font-size='13.5' font-weight='700' fill='#1d2433'>ORDER_ITEM_2NF</text>
+<text x='942' y='742' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>order_no</text>
+<text x='942' y='761' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>sku</text>
+<text x='942' y='780' font-size='12.5' fill='#1d2433'>qty</text>
+<text x='942' y='799' font-size='12.5' fill='#1d2433'>unit_price</text>
+<rect x='930' y='821' width='300' height='131' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='930' y='821' width='300' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='931' y='841' width='298' height='8' fill='#e8eaf6'/>
+<text x='942' y='840' font-size='13.5' font-weight='700' fill='#1d2433'>PRODUCT_2NF</text>
+<text x='942' y='868' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>sku</text>
+<text x='942' y='887' font-size='12.5' fill='#1d2433'>product_name</text>
+<text x='942' y='906' font-size='12.5' fill='#1d2433'>category_name</text>
+<text x='942' y='925' font-size='12.5' fill='#1d2433'>category_desc</text>
+<text x='942' y='944' font-size='12.5' fill='#1d2433'>cost_price</text>
+<rect x='930' y='966' width='300' height='93' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='930' y='966' width='300' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='931' y='986' width='298' height='8' fill='#e8eaf6'/>
+<text x='942' y='985' font-size='13.5' font-weight='700' fill='#1d2433'>SUPPLIER_2NF</text>
+<text x='942' y='1013' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>supplier_gstin</text>
+<text x='942' y='1032' font-size='12.5' fill='#1d2433'>supplier_name</text>
+<text x='942' y='1051' font-size='12.5' fill='#1d2433'>supplier_city</text>
+<rect x='930' y='1073' width='300' height='112' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='930' y='1073' width='300' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='931' y='1093' width='298' height='8' fill='#e8eaf6'/>
+<text x='942' y='1092' font-size='13.5' font-weight='700' fill='#1d2433'>PRODUCT_SUPPLIER_2NF</text>
+<text x='942' y='1120' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>sku</text>
+<text x='942' y='1139' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>supplier_gstin</text>
+<text x='942' y='1158' font-size='12.5' fill='#1d2433'>supply_price</text>
+<text x='942' y='1177' font-size='12.5' fill='#1d2433'>lead_time_days</text>
+<rect x='1400' y='550' width='225' height='132' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1400' y='550' width='225' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1401' y='570' width='223' height='8' fill='#e8eaf6'/>
+<text x='1412' y='569' font-size='13.5' font-weight='700' fill='#1d2433'>customer</text>
+<text x='1412' y='597' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>customer_id</text>
+<text x='1412' y='616' font-size='12.5' fill='#1d2433'>shop_name</text>
+<text x='1412' y='635' font-size='12.5' fill='#1d2433'>city</text>
+<text x='1412' y='654' font-size='12.5' fill='#1d2433'>phone</text>
+<text x='1412' y='672' font-size='11' fill='#5f6b7a'>from ORDER_2NF (FD2)</text>
+<rect x='1400' y='696' width='225' height='113' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1400' y='696' width='225' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1401' y='716' width='223' height='8' fill='#e8eaf6'/>
+<text x='1412' y='715' font-size='13.5' font-weight='700' fill='#1d2433'>sales_order</text>
+<text x='1412' y='743' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>so_id</text>
+<text x='1412' y='762' font-size='12.5' fill='#1d2433'>customer_id</text>
+<text x='1412' y='781' font-size='12.5' fill='#1d2433'>order_date</text>
+<text x='1412' y='799' font-size='11' fill='#5f6b7a'>from ORDER_2NF</text>
+<rect x='1400' y='823' width='225' height='132' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1400' y='823' width='225' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1401' y='843' width='223' height='8' fill='#e8eaf6'/>
+<text x='1412' y='842' font-size='13.5' font-weight='700' fill='#1d2433'>so_item</text>
+<text x='1412' y='870' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>so_id</text>
+<text x='1412' y='889' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>product_id</text>
+<text x='1412' y='908' font-size='12.5' fill='#1d2433'>quantity</text>
+<text x='1412' y='927' font-size='12.5' fill='#1d2433'>unit_price</text>
+<text x='1412' y='945' font-size='11' fill='#5f6b7a'>= ORDER_ITEM_2NF</text>
+<rect x='1400' y='969' width='225' height='113' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1400' y='969' width='225' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1401' y='989' width='223' height='8' fill='#e8eaf6'/>
+<text x='1412' y='988' font-size='13.5' font-weight='700' fill='#1d2433'>category</text>
+<text x='1412' y='1016' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>category_id</text>
+<text x='1412' y='1035' font-size='12.5' fill='#1d2433'>name</text>
+<text x='1412' y='1054' font-size='12.5' fill='#1d2433'>description</text>
+<text x='1412' y='1072' font-size='11' fill='#5f6b7a'>from PRODUCT_2NF (FD4)</text>
+<rect x='1640' y='550' width='225' height='151' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1640' y='550' width='225' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1641' y='570' width='223' height='8' fill='#e8eaf6'/>
+<text x='1652' y='569' font-size='13.5' font-weight='700' fill='#1d2433'>product</text>
+<text x='1652' y='597' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>product_id</text>
+<text x='1652' y='616' font-size='12.5' fill='#1d2433'>sku</text>
+<text x='1652' y='635' font-size='12.5' fill='#1d2433'>name</text>
+<text x='1652' y='654' font-size='12.5' fill='#1d2433'>category_id</text>
+<text x='1652' y='673' font-size='12.5' fill='#1d2433'>cost_price</text>
+<text x='1652' y='691' font-size='11' fill='#5f6b7a'>from PRODUCT_2NF</text>
+<rect x='1640' y='715' width='225' height='132' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1640' y='715' width='225' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1641' y='735' width='223' height='8' fill='#e8eaf6'/>
+<text x='1652' y='734' font-size='13.5' font-weight='700' fill='#1d2433'>supplier</text>
+<text x='1652' y='762' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>supplier_id</text>
+<text x='1652' y='781' font-size='12.5' fill='#1d2433'>gstin</text>
+<text x='1652' y='800' font-size='12.5' fill='#1d2433'>name</text>
+<text x='1652' y='819' font-size='12.5' fill='#1d2433'>city</text>
+<text x='1652' y='837' font-size='11' fill='#5f6b7a'>= SUPPLIER_2NF</text>
+<rect x='1640' y='861' width='225' height='132' rx='6' fill='#ffffff' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1640' y='861' width='225' height='28' rx='6' fill='#e8eaf6' stroke='#1d2433' stroke-width='1.2'/>
+<rect x='1641' y='881' width='223' height='8' fill='#e8eaf6'/>
+<text x='1652' y='880' font-size='13.5' font-weight='700' fill='#1d2433'>product_supplier</text>
+<text x='1652' y='908' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>product_id</text>
+<text x='1652' y='927' font-size='12.5' fill='#1d2433' text-decoration='underline' font-weight='700'>supplier_id</text>
+<text x='1652' y='946' font-size='12.5' fill='#1d2433'>supply_price</text>
+<text x='1652' y='965' font-size='12.5' fill='#1d2433'>lead_time_days</text>
+<text x='1652' y='983' font-size='11' fill='#5f6b7a'>= PRODUCT_SUPPLIER_2NF</text>
+<line x1='375' y1='700' x2='456' y2='700' stroke='#283593' stroke-width='2'/><polygon points='455,694 465,700 455,706' fill='#283593'/>
+<line x1='775' y1='700' x2='916' y2='700' stroke='#283593' stroke-width='2'/><polygon points='915,694 925,700 915,706' fill='#283593'/>
+<line x1='1235' y1='700' x2='1386' y2='700' stroke='#283593' stroke-width='2'/><polygon points='1385,694 1395,700 1385,706' fill='#283593'/>
+<rect x='40' y='1229' width='1820' height='120' rx='8' fill='#f6f7f9' stroke='#e1e4ea'/>
+<text x='60' y='1259' font-size='15' font-weight='700' fill='#1d2433'>What this fixes</text>
+<text x='60' y='1285' font-size='13' fill='#1d2433'>Insertion: a new shop is a row in customer, so it no longer needs a fake order.   Update: a shop's phone is stored once, in customer.</text>
+<text x='60' y='1307' font-size='13' fill='#1d2433'>Deletion: cancelling a shop's only order keeps the shop.   BCNF: in every table the only determinants are keys (PK, or UNIQUE sku / gstin / phone / name).</text>
+<text x='60' y='1329' font-size='13' fill='#1d2433'>Then the operational tables are added: warehouse, stock, purchase_order, po_item and stock_movement, all in BCNF. Order totals are derived, so they live in the view v_order_totals.</text>
+</g>
+</svg>

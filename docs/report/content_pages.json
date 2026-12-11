@@ -1,0 +1,15 @@
+{
+ "1. Problem Statement": 1,
+ "2. Design": 3,
+ "3. Implementation": 8,
+ "4. Output": 40,
+ "5. Conclusion": 48,
+ "6. References": 49,
+ "2.1 ER Diagram": 3,
+ "2.2 Schema Diagram": 4,
+ "2.3 Normalization": 5,
+ "3.1 Table Creation (DDL)": 8,
+ "3.2 Data Insertion (DML)": 13,
+ "3.3 SQL Queries and Data Analysis": 17,
+ "3.4 Frontend and Backend": 36
+}

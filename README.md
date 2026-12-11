@@ -160,6 +160,7 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 | [docs/viva_questions.md](docs/viva_questions.md) | 25 viva questions with answers |
 | [docs/report_outline.md](docs/report_outline.md) | Chapter outline for the project report |
 | [docs/team_split.md](docs/team_split.md) | Who does / explains what (4 members) |
+| [docs/report/StockSense_Micro_Project_Report.docx](docs/report/StockSense_Micro_Project_Report.docx) | Micro project report in the college's sample format (cover, certificate, design, implementation, output). Team details go in `docs/report/report_details.json`; rebuild with `python tools/make_report.py` (add `--mysql` to take the query outputs from your MySQL database) |
 | [docs/StockSense_Project_Report.docx](docs/StockSense_Project_Report.docx) | Full project report (Word, 37 pages). Fill in names/USNs, then right-click the table of contents → Update Field |
 
 ## Data at a glance

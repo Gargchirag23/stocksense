@@ -8,6 +8,7 @@ Run:  python tools/make_diagrams.py
 The positions are written by hand below, so the diagrams stay the same every time.
 """
 import math
+import re
 import os
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "docs", "diagrams")
@@ -547,10 +548,25 @@ def normalization_diagram():
     return svg_doc(W, H, "\n".join(out))
 
 
+def turned(svg):
+    """The same drawing turned 90 degrees anticlockwise (top towards the binding), to fill a portrait A4 page."""
+    w = int(re.search(r"width='(\d+)'", svg).group(1))
+    h = int(re.search(r"height='(\d+)'", svg).group(1))
+    inner = svg[svg.index(">") + 1:svg.rindex("</svg>")]
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{h}' height='{w}' viewBox='0 0 {h} {w}' {FONT}>\n"
+            f"<g transform='translate(0 {w}) rotate(-90)'>{inner}</g>\n</svg>\n")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for fname, make in [("er_diagram.svg", er_diagram), ("schema_diagram.svg", schema_diagram),
                         ("normalization.svg", normalization_diagram)]:
+        svg = make()
         with open(os.path.join(OUT, fname), "w", encoding="utf-8") as f:
-            f.write(make())
+            f.write(svg)
         print("wrote docs/diagrams/" + fname)
+        if fname != "schema_diagram.svg":
+            portrait = fname.replace(".svg", "_portrait.svg")
+            with open(os.path.join(OUT, portrait), "w", encoding="utf-8") as f:
+                f.write(turned(svg))
+            print("wrote docs/diagrams/" + portrait)

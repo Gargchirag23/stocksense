@@ -1,0 +1,12 @@
+{
+  "project_title": "StockSense: Inventory & Supply Chain Analytics",
+  "members": [
+    {"name": "Chirag Garg", "usn": "1BF25CS067"},
+    {"name": "Ayush Das Kathbaniya", "usn": "1BF25CS058"},
+    {"name": "B R Adithya", "usn": "1BF25CS060"},
+    {"name": "Gagan Gowda S", "usn": "1BF25CS089"}
+  ],
+  "guide": {"name": "Antara Roy", "designation": "Associate Professor", "department": "CSE"},
+  "course": {"name": "Database Management Systems", "code": "26CS3IPDBM", "semester": "Third", "year": "2026-27"},
+  "extra_references": []
+}
