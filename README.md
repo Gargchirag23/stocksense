@@ -107,6 +107,7 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 | Purchase Orders | `/purchase-orders` | `CALL receive_purchase_order()`, AFTER UPDATE trigger adds stock |
 | Low Stock | `/low-stock` | `SELECT * FROM v_low_stock` (view on a view + correlated subquery) |
 | Reports | `/reports` | All 20 queries + 5 views, with a **Show SQL** button |
+| Insights | `/insights` | 8 business charts (ABC analysis, stock cover, suppliers, seasonality …) drawn **live from MySQL with pandas + matplotlib**; the online version shows them for the sample data |
 | About | `/about` | Team, ER diagram, and a live count of tables, views, triggers and routines from `information_schema` |
 
 **Before the viva:** put your team's names, USNs and guide's name in `PROJECT` at the top of `app.py` (and the same in `web/index.html`). They appear in the footer and on the About page.

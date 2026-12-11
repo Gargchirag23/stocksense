@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Insights{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Insights</h1>
+    <p>Eight business questions. Each chart is one SQL query on the database, drawn with Python
+      (<code>pandas</code> and <code>matplotlib</code>, in <code>tools/make_charts.py</code>).
+      {% if meta %}Data up to the last sale on {{ meta.as_of }}.{% endif %}</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{{ url_for('insights', redraw=1) }}">Redraw now</a>
+</div>
+
+{% if error %}
+  <div class="alert alert-danger">Could not redraw the charts: {{ error }}{% if meta %} Showing the last drawn charts.{% endif %}</div>
+{% endif %}
+
+{% if meta %}
+<nav class="insight-jump mb-3" aria-label="Charts on this page">
+  {% for c in meta.charts %}
+    <a class="btn btn-sm btn-outline-secondary" href="#{{ c.id }}">{{ loop.index }}. {{ c.title }}</a>
+  {% endfor %}
+</nav>
+
+{% for c in meta.charts %}
+<section class="card mb-3 insight" id="{{ c.id }}">
+  <div class="card-body">
+    <div class="row g-4">
+      <div class="col-xl-4 order-xl-2">
+        <h2 class="card-heading mb-2">{{ loop.index }}. {{ c.title }}</h2>
+        <p class="mb-2">{{ c.insight }}</p>
+        <p class="card-source mb-2"><strong>DBMS concepts:</strong> {{ c.concept }}</p>
+        <details>
+          <summary>Show SQL</summary>
+          <pre class="sql mt-2">{{ c.sql }}</pre>
+        </details>
+      </div>
+      <div class="col-xl-8 order-xl-1">
+        <a href="{{ url_for('static', filename='charts/' ~ c.id ~ '.png') }}?v={{ version }}" target="_blank" rel="noopener"
+           title="Open full size">
+          <img class="insight-img" src="{{ url_for('static', filename='charts/' ~ c.id ~ '.png') }}?v={{ version }}"
+               alt="Chart: {{ c.title }}" loading="lazy">
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endfor %}
+{% else %}
+  <div class="alert alert-secondary">No charts yet. Check that the database is running, then press Redraw now.</div>
+{% endif %}
+{% endblock %}

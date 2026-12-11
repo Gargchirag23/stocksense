@@ -10,12 +10,18 @@ usage:
 writes:
     docs/charts/NN_name.png   one PNG per chart
     docs/charts/charts.json   question, SQL and insight for each chart (used by make_report.py)
+    web/charts/               a copy for the online version's Insights page (SQLite run only)
+
+The Flask app calls render_all() for its Insights page, so there the charts are
+redrawn from the live MySQL data.
 """
 import json
 import os
+import shutil
 import sqlite3
 import sys
-from datetime import date, timedelta
+import threading
+from datetime import timedelta
 
 import matplotlib
 matplotlib.use("Agg")
@@ -73,8 +79,9 @@ def inr(v):
 
 # ---------- data ----------
 class DB:
-    def __init__(self):
-        if USE_MYSQL:
+    def __init__(self, mysql=None):
+        self.mysql = USE_MYSQL if mysql is None else mysql
+        if self.mysql:
             sys.path.insert(0, ROOT)
             import db   # the project's own connection code: password comes from .env
             self.conn = db.get_connection()
@@ -84,8 +91,11 @@ class DB:
                 with open(os.path.join(ROOT, "web", f + ".txt"), encoding="utf-8") as fh:
                     self.conn.executescript(fh.read())
 
+    def close(self):
+        self.conn.close()
+
     def df(self, sql, params=()):
-        if USE_MYSQL:
+        if self.mysql:
             cur = self.conn.cursor()
             cur.execute(sql.replace("?", "%s"), params)
             cols = [d[0] for d in cur.description]
@@ -521,18 +531,38 @@ def chart_customers(db):
     }
 
 
+_lock = threading.Lock()     # pyplot is not thread-safe; Flask may serve two requests at once
+
+
+def render_all(db, out_dir):
+    """Draws all charts into out_dir, writes charts.json there and returns its contents."""
+    global OUT
+    with _lock:
+        OUT = out_dir
+        os.makedirs(out_dir, exist_ok=True)
+        last = db.df("SELECT MAX(order_date) AS d FROM sales_order").d[0]
+        today = pd.to_datetime(last).date()
+        since = (today - timedelta(days=90)).isoformat()
+        charts = [chart_pareto(db), chart_cover(db, since), chart_portfolio(db), chart_supplier(db),
+                  chart_slow(db, today), chart_heat(db), chart_season(db), chart_customers(db)]
+        meta = {"source": "MySQL" if db.mysql else "SQLite (web/*.txt)", "as_of": today.isoformat(),
+                "charts": charts}
+        with open(os.path.join(out_dir, "charts.json"), "w", encoding="utf-8") as fh:
+            json.dump(meta, fh, indent=1, ensure_ascii=False)
+        return meta
+
+
 def main():
-    os.makedirs(OUT, exist_ok=True)
     db = DB()
-    last = db.df("SELECT MAX(order_date) AS d FROM sales_order").d[0]
-    today = pd.to_datetime(last).date()
-    since = (today - timedelta(days=90)).isoformat()
-    charts = [chart_pareto(db), chart_cover(db, since), chart_portfolio(db), chart_supplier(db),
-              chart_slow(db, today), chart_heat(db), chart_season(db), chart_customers(db)]
-    meta = {"source": "MySQL" if USE_MYSQL else "SQLite (web/*.txt)", "as_of": today.isoformat(), "charts": charts}
-    with open(os.path.join(OUT, "charts.json"), "w", encoding="utf-8") as fh:
-        json.dump(meta, fh, indent=1, ensure_ascii=False)
-    for c in charts:
+    meta = render_all(db, os.path.join(ROOT, "docs", "charts"))
+    db.close()
+    if not db.mysql:   # the online version shows the charts drawn from its own sample data
+        web = os.path.join(ROOT, "web", "charts")
+        os.makedirs(web, exist_ok=True)
+        for c in meta["charts"]:
+            shutil.copy(os.path.join(ROOT, "docs", "charts", c["id"] + ".png"), web)
+        shutil.copy(os.path.join(ROOT, "docs", "charts", "charts.json"), web)
+    for c in meta["charts"]:
         print(f"{c['id']}: {c['insight']}")
 
 

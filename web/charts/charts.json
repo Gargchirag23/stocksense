@@ -1,0 +1,62 @@
+{
+ "source": "SQLite (web/*.txt)",
+ "as_of": "2026-11-27",
+ "charts": [
+  {
+   "id": "01_pareto_abc",
+   "title": "Which few products bring in most of the revenue? (ABC analysis)",
+   "concept": "JOIN, SUM with GROUP BY, ORDER BY; running total in pandas",
+   "sql": "SELECT p.sku, p.name, SUM(si.quantity * si.unit_price) AS revenue\nFROM so_item si\nJOIN product p ON p.product_id = si.product_id\nGROUP BY p.product_id, p.sku, p.name\nORDER BY revenue DESC",
+   "insight": "17 of 28 products sold (A items, 60%) bring in 80.6% of revenue. The top product, Thermal Socks Grey, alone is 8.7%. A items should never run out of stock; C items (4) are candidates for smaller orders."
+  },
+  {
+   "id": "02_stock_cover",
+   "title": "Which items will run out soon, and which are overstocked?",
+   "concept": "Derived tables (subqueries in FROM), LEFT JOIN, COALESCE, WHERE on a date",
+   "sql": "SELECT p.sku, p.name,\n       COALESCE(s.on_hand, 0) AS on_hand,\n       COALESCE(d.sold_90, 0) AS sold_90,\n       l.lead_days\nFROM product p\nLEFT JOIN (SELECT product_id, SUM(quantity) AS on_hand\n           FROM stock GROUP BY product_id) s ON s.product_id = p.product_id\nLEFT JOIN (SELECT si.product_id, SUM(si.quantity) AS sold_90\n           FROM so_item si JOIN sales_order so ON so.so_id = si.so_id\n           WHERE so.order_date >= '2026-08-29'            -- last 90 days\n           GROUP BY si.product_id) d ON d.product_id = p.product_id\nLEFT JOIN (SELECT product_id, MIN(lead_time_days) AS lead_days\n           FROM product_supplier GROUP BY product_id) l ON l.product_id = p.product_id\nWHERE p.is_active = 1",
+   "insight": "Reorder now: Kids Cartoon Socks Assorted (23 days), Zari Thread Gold (23 days). Every product still lasts longer than its supplier's lead time (at most 10 days), so nothing runs out before a new order can arrive. 14 products have more than 180 days of stock, 4 of them with no sale at all in 90 days."
+  },
+  {
+   "id": "03_margin_vs_volume",
+   "title": "Which products are worth pushing?",
+   "concept": "JOIN, SUM with GROUP BY, arithmetic expressions in SELECT",
+   "sql": "SELECT p.sku, p.name,\n       ROUND((p.selling_price - p.cost_price) * 100.0 / p.selling_price, 1) AS margin_pct,\n       SUM(si.quantity) AS units,\n       SUM(si.quantity * (si.unit_price - p.cost_price)) AS profit\nFROM product p\nJOIN so_item si ON si.product_id = p.product_id\nGROUP BY p.product_id, p.sku, p.name, p.selling_price, p.cost_price",
+   "insight": "7 products are stars (above-median margin and sales), led by Thermal Socks Grey, which earned the most profit (₹44,871). 2 products sit in the review corner (below-median margin and sales): candidates for a price rise or for dropping."
+  },
+  {
+   "id": "04_supplier_delivery",
+   "title": "Which suppliers deliver late?",
+   "concept": "VIEW (v_supplier_performance: LEFT JOIN, CASE inside SUM, GROUP BY)",
+   "sql": "SELECT supplier, pos_received, on_time, late, on_time_pct, avg_delay_days\nFROM v_supplier_performance\nORDER BY on_time_pct",
+   "insight": "Ludhiana Woollen Mills is on time for only 40% of orders, with an average delay of 6.2 days. Orders from them should be placed earlier, or the expected lead time raised. The other suppliers are on time 71% to 100% of the time."
+  },
+  {
+   "id": "05_slow_stock",
+   "title": "How much money is stuck in stock that is not selling?",
+   "concept": "Correlated subquery (MAX order_date per product), JOIN, GROUP BY with HAVING",
+   "sql": "SELECT p.sku, p.name,\n       SUM(st.quantity) AS on_hand,\n       SUM(st.quantity) * p.cost_price AS value_at_cost,\n       (SELECT MAX(so.order_date)\n        FROM so_item si JOIN sales_order so ON so.so_id = si.so_id\n        WHERE si.product_id = p.product_id) AS last_sold\nFROM product p\nJOIN stock st ON st.product_id = p.product_id\nGROUP BY p.product_id, p.sku, p.name, p.cost_price\nHAVING SUM(st.quantity) > 0",
+   "insight": "4 products have not sold in 90 days or more, holding ₹2,78,950 at cost; 3 of them have never sold. This stock could be offered at a discount or bundled with A items, and no new purchase orders should be raised for it."
+  },
+  {
+   "id": "06_warehouse_heatmap",
+   "title": "Where is our stock money sitting?",
+   "concept": "Four-table JOIN, SUM with GROUP BY on two columns; pivot in pandas",
+   "sql": "SELECT w.name AS warehouse, c.name AS category,\n       SUM(st.quantity * p.cost_price) AS value_at_cost\nFROM stock st\nJOIN warehouse w ON w.warehouse_id = st.warehouse_id\nJOIN product p   ON p.product_id   = st.product_id\nJOIN category c  ON c.category_id  = p.category_id\nGROUP BY w.name, c.name",
+   "insight": "Bengaluru Central WH holds 55% of all stock value. The biggest single cell is Woollen & Thermal Socks in Bengaluru Central WH (₹2,00,040). Mysuru South WH holds only 18%, so it can be refilled by transfer from Bengaluru Central WH before raising a new purchase order."
+  },
+  {
+   "id": "07_seasonality",
+   "title": "Do sales change with the season?",
+   "concept": "Four-table JOIN, SUM with GROUP BY; months grouped in pandas",
+   "sql": "SELECT c.name AS category, so.order_date,\n       SUM(si.quantity * si.unit_price) AS revenue\nFROM sales_order so\nJOIN so_item si  ON si.so_id = so.so_id\nJOIN product p   ON p.product_id = si.product_id\nJOIN category c  ON c.category_id = p.category_id\nGROUP BY c.name, so.order_date",
+   "insight": "Woollen & Thermal Socks is strongly seasonal: 77% of its yearly revenue comes in just 3 months (Nov, Dec, Jan), and it sells almost nothing in summer. Categories whose best month is in Nov to Jan: Woollen & Thermal Socks, Sewing Thread, Polyester Thread. Purchase orders for these should be placed by October so stock is in place before the rush."
+  },
+  {
+   "id": "08_top_customers",
+   "title": "How much do we depend on a few customers?",
+   "concept": "Three-table JOIN, COUNT(DISTINCT), SUM with GROUP BY, ORDER BY",
+   "sql": "SELECT c.shop_name, c.city,\n       COUNT(DISTINCT so.so_id) AS orders,\n       SUM(si.quantity * si.unit_price) AS revenue\nFROM customer c\nJOIN sales_order so ON so.customer_id = c.customer_id\nJOIN so_item si     ON si.so_id = so.so_id\nGROUP BY c.customer_id, c.shop_name, c.city\nORDER BY revenue DESC",
+   "insight": "The top 3 customers give 47.1% of revenue and the top 10 give 77.6%, led by Sri Lakshmi Textiles (18.2%). With nearly half the revenue from 3 of 20 shops, losing one of them would hurt badly: they deserve priority delivery and credit terms, and the next customers are worth growing to spread the risk."
+  }
+ ]
+}

@@ -121,6 +121,14 @@ pre.sql { background: #161b2e; color: #e6e8f0; padding: 1rem; border-radius: .5r
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--ss-border); color: var(--ss-muted); font-size: .85rem; padding: 1.25rem 0 2rem; margin-top: 2.5rem; }
 
+/* ---------- insights page ---------- */
+.insight-jump { display: flex; flex-wrap: wrap; gap: .4rem; }
+.insight-jump .btn { text-align: left; }
+.insight { scroll-margin-top: 1rem; }
+.insight-img { width: 100%; height: auto; display: block; border: 1px solid var(--ss-border); border-radius: .375rem; background: #fff; }
+.insight details summary { cursor: pointer; color: var(--bs-link-color); font-size: .9rem; }
+.insight pre.sql { max-height: 22rem; overflow: auto; font-size: .78rem; }
+
 /* ---------- about page ---------- */
 .er-img { width: 100%; height: auto; border: 1px solid var(--ss-border); border-radius: .375rem; background: #fff; }
 

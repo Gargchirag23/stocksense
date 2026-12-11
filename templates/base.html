@@ -28,7 +28,7 @@
         <ul class="navbar-nav">
           {% set pages = [('dashboard', 'Dashboard'), ('products', 'Products'), ('sales_new', 'New sale'),
                           ('purchase_orders', 'Purchase orders'), ('low_stock', 'Low stock'),
-                          ('reports', 'Reports'), ('about', 'About')] %}
+                          ('reports', 'Reports'), ('insights', 'Insights'), ('about', 'About')] %}
           {% for endpoint, label in pages %}
             <li class="nav-item">
               <a class="nav-link {{ 'active' if request.endpoint == endpoint }}"

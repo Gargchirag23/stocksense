@@ -8,6 +8,7 @@ Pages
     /purchase-orders          POs         - list + "Mark Received" (fires trigger)
     /low-stock                Low Stock   - data from view v_low_stock
     /reports                  Reports     - run any of the 20 analysis queries, see the SQL
+    /insights                 Insights    - 8 business charts drawn live with pandas + matplotlib
     /about                    About       - team, tech stack, ER diagram, database objects
 
 Every SQL statement is written by hand (no ORM) and uses %s placeholders.
@@ -365,6 +366,39 @@ def reports():
         error = db_error_message(err)
     return render_template("reports.html", queries=all_queries, selected=selected,
                            columns=columns, rows=rows, error=error)
+
+
+# ---------------------------------------------------------------- 6b. insights: charts drawn with Python
+CHARTS_DIR = os.path.join(app.static_folder, "charts")
+CHARTS_MAX_AGE = 60   # seconds; redraw at most once a minute unless "Redraw now" is pressed
+
+
+@app.route("/insights")
+def insights():
+    # pandas + matplotlib are only needed for this page, so import them here
+    import sys
+    import time
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+    import make_charts
+
+    meta_file = os.path.join(CHARTS_DIR, "charts.json")
+    fresh = os.path.exists(meta_file) and time.time() - os.path.getmtime(meta_file) < CHARTS_MAX_AGE
+    error = None
+    if request.args.get("redraw") or not fresh:
+        try:
+            chart_db = make_charts.DB(mysql=True)      # same .env settings as the rest of the app
+            try:
+                make_charts.render_all(chart_db, CHARTS_DIR)
+            finally:
+                chart_db.close()
+        except mysql.connector.Error as err:
+            error = db_error_message(err)
+    meta = None
+    if os.path.exists(meta_file):
+        with open(meta_file, encoding="utf-8") as fh:
+            meta = json.load(fh)
+    version = int(os.path.getmtime(meta_file)) if meta else 0   # makes the browser reload new images
+    return render_template("insights.html", meta=meta, error=error, version=version)
 
 
 # ---------------------------------------------------------------- 7. about the project

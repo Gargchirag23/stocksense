@@ -6,7 +6,7 @@
   <title>StockSense (online version)</title>
   <!-- the same Bootstrap, Chart.js and stylesheet as the Flask app (copied from ../static) -->
   <link href="vendor/bootstrap.min.css" rel="stylesheet">
-  <link href="css/style.css" rel="stylesheet">
+  <link href="css/style.css?v=insights" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23283593'/%3E%3Cpath d='M6 9l6-3 6 3v6l-6 3-6-3z' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -31,6 +31,7 @@
           <li class="nav-item"><a class="nav-link" href="#pos">Purchase orders</a></li>
           <li class="nav-item"><a class="nav-link" href="#low">Low stock</a></li>
           <li class="nav-item"><a class="nav-link" href="#reports">Reports</a></li>
+          <li class="nav-item"><a class="nav-link" href="#insights">Insights</a></li>
           <li class="nav-item"><a class="nav-link" href="#console">SQL console</a></li>
           <li class="nav-item"><a class="nav-link" href="#data">Import CSV</a></li>
           <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
@@ -672,6 +673,50 @@ pages.reports = id => {
     </div></div>
     ${result}`;
   $('#rq').onchange = () => pages.reports($('#rq').value);
+};
+
+// ---------- 6b. insights: charts drawn with Python ----------
+// A browser cannot run Python, so this page shows the charts that tools/make_charts.py
+// drew from this version's sample data. The Flask version redraws them live from MySQL.
+pages.insights = async () => {
+  $('#view').innerHTML = pageHead('Insights', 'Loading charts…');
+  let meta;
+  try {
+    meta = await (await fetch('charts/charts.json')).json();
+  } catch (e) {
+    $('#view').innerHTML = pageHead('Insights', 'The charts are missing. Run <code>python tools/make_charts.py</code> to draw them.');
+    return;
+  }
+  if (location.hash !== '#insights') return;        // the user moved to another page while loading
+  const dateText = new Date(meta.as_of + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  $('#view').innerHTML = `
+    ${pageHead('Insights',
+      `Eight business questions. Each chart is one SQL query, drawn with Python (<code>pandas</code> and <code>matplotlib</code>, in <code>tools/make_charts.py</code>).
+       Here they show the original sample data up to ${dateText}; sales you add in this copy are not in them. The Flask version redraws them live from MySQL.`)}
+    <nav class="insight-jump mb-3" aria-label="Charts on this page">
+      ${meta.charts.map((c, i) => `<a class="btn btn-sm btn-outline-secondary" href="#insights" data-jump="${esc(c.id)}">${i + 1}. ${esc(c.title)}</a>`).join('')}
+    </nav>
+    ${meta.charts.map((c, i) => `
+      <section class="card mb-3 insight" id="${esc(c.id)}">
+        <div class="card-body"><div class="row g-4">
+          <div class="col-xl-4 order-xl-2">
+            <h2 class="card-heading mb-2">${i + 1}. ${esc(c.title)}</h2>
+            <p class="mb-2">${esc(c.insight)}</p>
+            <p class="card-source mb-2"><strong>DBMS concepts:</strong> ${esc(c.concept)}</p>
+            <details><summary>Show SQL</summary><pre class="sql mt-2">${esc(c.sql)}</pre></details>
+          </div>
+          <div class="col-xl-8 order-xl-1">
+            <a href="charts/${esc(c.id)}.png" target="_blank" rel="noopener" title="Open full size">
+              <img class="insight-img" src="charts/${esc(c.id)}.png" alt="Chart: ${esc(c.title)}" loading="lazy">
+            </a>
+          </div>
+        </div></div>
+      </section>`).join('')}`;
+  // the page itself lives at #insights, so the jump links scroll instead of changing the address
+  document.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth' });
+  });
 };
 
 // ---------- 7. SQL console ----------
