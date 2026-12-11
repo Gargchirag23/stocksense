@@ -6,7 +6,7 @@
   <title>StockSense (online version)</title>
   <!-- the same Bootstrap, Chart.js and stylesheet as the Flask app (copied from ../static) -->
   <link href="vendor/bootstrap.min.css" rel="stylesheet">
-  <link href="css/style.css?v=insights" rel="stylesheet">
+  <link href="css/style.css?v=overview" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23283593'/%3E%3Cpath d='M6 9l6-3 6 3v6l-6 3-6-3z' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -14,9 +14,9 @@
   <nav class="navbar navbar-expand-xl ss-navbar mb-4" data-bs-theme="dark">
     <div class="container-xl">
       <a class="navbar-brand" href="#dashboard">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8" fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
-        </svg>
+        <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+        </svg></span>
         StockSense
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
@@ -36,6 +36,16 @@
           <li class="nav-item"><a class="nav-link" href="#data">Import CSV</a></li>
           <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
         </ul>
+        <div class="nav-tools ms-xl-auto">
+          <form class="nav-search" role="search" id="navSearch">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input class="form-control form-control-sm" type="search" id="navQ" placeholder="Search products" aria-label="Search products by name or SKU">
+          </form>
+          <a class="nav-bell" href="#low" id="bell" aria-label="Low-stock items">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="count" id="bellCount" hidden></span>
+          </a>
+        </div>
       </div>
     </div>
   </nav>
@@ -239,16 +249,18 @@ function updateFooter() {
 // ---------------------------------------------------------------------
 // charts (same settings as templates/dashboard.html)
 // ---------------------------------------------------------------------
-const INDIGO = '#283593', INDIGO_LIGHT = '#7986cb';
+const BLUE = '#2563eb', BLUE_LIGHT = '#93c5fd', NAVY = '#1e3a8a';
+const WH_COLOURS = ['#2563eb', '#60a5fa', '#bfdbfe', '#1e3a8a'];
+const BAR = { borderRadius: 4, maxBarThickness: 34 };
 const lakhs = v => v === 0 ? '₹0' : '₹' + (v / 100000).toFixed(1) + 'L';    // 150000 -> ₹1.5L
 Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-Chart.defaults.color = '#5f6b7a';
-Chart.defaults.borderColor = '#e1e4ea';
+Chart.defaults.color = '#5b6b80';
+Chart.defaults.borderColor = '#e2e8f0';
 
 function horizontalBars(canvasId, labels, values) {
   return new Chart(document.getElementById(canvasId), {
     type: 'bar',
-    data: { labels, datasets: [{ label: 'Revenue', data: values, backgroundColor: INDIGO }] },
+    data: { labels, datasets: [{ label: 'Revenue', data: values, backgroundColor: BLUE, ...BAR }] },
     options: { indexAxis: 'y', maintainAspectRatio: false,
                plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => inr(c.raw) } } },
                scales: { x: { ticks: { callback: lakhs } }, y: { grid: { display: false } } } },
@@ -260,12 +272,99 @@ function horizontalBars(canvasId, labels, values) {
 // =====================================================================
 const pages = {};
 
-// ---------- 1. dashboard ----------
+// ---------- 1. dashboard (inventory overview) ----------
+const PERIODS = { 30: 'Last 30 days', 90: 'Last 90 days', 365: 'Last 12 months' };
+const PERIOD_WORDS = { 30: '30 days', 90: '90 days', 365: '12 months' };
+let dashDays = 30;
+let openAddForm = false;                            // "+ Add product" opens the form on the products page
+
+// dates as 'YYYY-MM-DD' strings, counted in UTC so time zones never shift a day
+const toDay = s => new Date(s.slice(0, 10) + 'T00:00:00Z');
+const isoDay = d => d.toISOString().slice(0, 10);
+const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortRange = (a, b) => a.getUTCMonth() === b.getUTCMonth()
+  ? `${a.getUTCDate()}-${b.getUTCDate()} ${MON[b.getUTCMonth()]}`
+  : `${a.getUTCDate()} ${MON[a.getUTCMonth()]}-${b.getUTCDate()} ${MON[b.getUTCMonth()]}`;
+
+// daily IN/OUT totals -> weeks ending on asOf (30/90 days) or calendar months (12 months)
+function movementBuckets(daily, asOf, days) {
+  const buckets = [];
+  if (days === 365) {
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth() - i, 1));
+      buckets.push({ label: `${MON[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`, key: isoDay(d).slice(0, 7), in: 0, out: 0 });
+    }
+    daily.forEach(r => { const b = buckets.find(b => b.key === r.d.slice(0, 7)); if (b) { b.in += r.qty_in; b.out += r.qty_out; } });
+  } else {
+    const startOfPeriod = addDays(asOf, -(days - 1));
+    for (let end = asOf; end >= startOfPeriod; ) {
+      const first = new Date(Math.max(addDays(end, -6), startOfPeriod));
+      buckets.unshift({ label: shortRange(first, end), first: isoDay(first), last: isoDay(end), in: 0, out: 0 });
+      end = addDays(first, -1);
+    }
+    daily.forEach(r => { const b = buckets.find(b => b.first <= r.d && r.d <= b.last); if (b) { b.in += r.qty_in; b.out += r.qty_out; } });
+  }
+  return buckets;
+}
+
+const ICONS = {
+  box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
+  rupee: '<path d="M7 5h10M7 9h10M10 5c3 0 5 1.6 5 4s-2 4-5 4H7l7 6"/>',
+  alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/>',
+  clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+};
+const kpiCard = (icon, label, value, trend, extra = '') =>
+  `<div class="card kpi-card ${extra}"><div class="card-body">
+     <div class="kpi-top"><span class="kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon]}</svg></span>
+       <span class="kpi-label">${label}</span></div>
+     <div class="kpi-value">${value}</div><div class="kpi-trend">${trend}</div>
+   </div></div>`;
+
 pages.dashboard = () => {
-  const kpi = one(`SELECT (SELECT SUM(quantity * unit_price) FROM so_item)              AS revenue,
-                          (SELECT SUM(stock_value) FROM v_current_stock)                 AS stock_value,
-                          (SELECT COUNT(*) FROM v_low_stock)                             AS low_stock,
-                          (SELECT COUNT(*) FROM purchase_order WHERE status = 'PENDING') AS pending`);
+  const days = dashDays;
+  // "today" for the figures = the last day with any stock movement (the sample data ends in Nov 2026)
+  const last = one('SELECT MAX(moved_at) AS d FROM stock_movement').d;
+  const asOf = last ? toDay(last) : toDay(new Date().toISOString());
+  const since = days === 365 ? isoDay(new Date(Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth() - 11, 1)))
+                             : isoDay(addDays(asOf, -(days - 1)));
+
+  // ---- 4 KPI cards
+  const k = one(`SELECT (SELECT COUNT(*) FROM product WHERE is_active = 1)                     AS skus,
+                        (SELECT COUNT(DISTINCT si.product_id) FROM so_item si
+                           JOIN sales_order so ON so.so_id = si.so_id WHERE so.order_date >= ?)  AS sold_skus,
+                        (SELECT COALESCE(SUM(stock_value), 0) FROM v_current_stock)             AS stock_value,
+                        (SELECT COALESCE(SUM(CASE WHEN m.movement_type = 'IN' THEN m.quantity ELSE -m.quantity END * p.cost_price), 0)
+                           FROM stock_movement m JOIN product p ON p.product_id = m.product_id
+                          WHERE m.moved_at >= ? AND m.ref_type <> 'OPENING')                    AS net_change,
+                        (SELECT COUNT(*) FROM v_low_stock)                                      AS low,
+                        (SELECT COUNT(*) FROM v_low_stock WHERE pending_po_count > 0)           AS low_on_order,
+                        (SELECT COUNT(*) FROM purchase_order WHERE status = 'PENDING')          AS open_pos,
+                        (SELECT COALESCE(SUM(pi.quantity * pi.unit_cost), 0) FROM po_item pi
+                           JOIN purchase_order po ON po.po_id = pi.po_id WHERE po.status = 'PENDING') AS open_po_value`, [since, since]);
+  const before = k.stock_value - k.net_change;
+  const pct = before ? 100 * k.net_change / before : null;
+  const valueTrend = pct === null ? 'at cost price'
+    : `<span class="${pct >= 0 ? 'up' : 'down'}">${pct >= 0 ? '▲' : '▼'} ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</span> vs ${PERIOD_WORDS[days]} ago`;
+
+  // ---- stock in vs stock out, stock by warehouse, items needing attention
+  const daily = rows(`SELECT DATE(moved_at) AS d,
+                             SUM(CASE WHEN movement_type = 'IN'  THEN quantity ELSE 0 END) AS qty_in,
+                             SUM(CASE WHEN movement_type = 'OUT' THEN quantity ELSE 0 END) AS qty_out
+                      FROM stock_movement
+                      WHERE moved_at >= ? AND ref_type <> 'OPENING'
+                      GROUP BY DATE(moved_at)`, [since]);
+  const moves = movementBuckets(daily, asOf, days);
+  const totalIn = moves.reduce((a, b) => a + b.in, 0), totalOut = moves.reduce((a, b) => a + b.out, 0);
+  const wh = rows(`SELECT w.name, COALESCE(SUM(s.quantity), 0) AS units
+                   FROM warehouse w LEFT JOIN stock s ON s.warehouse_id = w.warehouse_id
+                   GROUP BY w.warehouse_id, w.name ORDER BY units DESC`);
+  const units = wh.reduce((a, w) => a + w.units, 0);
+  const attention = rows(`SELECT sku, product_name, preferred_supplier, total_qty, reorder_level, pending_po_count
+                          FROM v_low_stock ORDER BY total_qty * 1.0 / NULLIF(reorder_level, 0)`);
+
+  // ---- sales section
   const months = rows('SELECT sale_month, revenue, profit FROM v_monthly_sales ORDER BY sale_month');
   const cats = rows(`SELECT c.name AS category, SUM(si.quantity * si.unit_price) AS revenue
                      FROM so_item si
@@ -273,49 +372,109 @@ pages.dashboard = () => {
                      JOIN category c ON c.category_id = p.category_id
                      GROUP BY c.name ORDER BY revenue DESC`);
   const top = rows('SELECT product_name, revenue FROM v_product_sales ORDER BY revenue DESC LIMIT 5');
+  const revenue = months.reduce((a, m) => a + m.revenue, 0);
 
-  const longMonth = m => new Date(m + '-01T00:00:00').toLocaleString('en-IN', { month: 'short', year: 'numeric' });
-  const period = months.length ? `${longMonth(months[0].sale_month)} to ${longMonth(months[months.length - 1].sale_month)}` : '';
+  const status = i => (i.total_qty === 0 ? '<span class="dot-status dot-out">Out of stock</span>' : '<span class="dot-status dot-low">Low</span>')
+                    + (i.pending_po_count ? '<span class="on-order">on order</span>' : '');
+  const attentionRows = attention.length ? attention.map(i => `<tr>
+      <td><code>${esc(i.sku)}</code></td><td>${esc(i.product_name)}</td><td>${esc(i.preferred_supplier ?? '-')}</td>
+      <td class="num">${i.total_qty}</td><td class="num">${i.reorder_level}</td><td>${status(i)}</td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty-state"><span class="dot-status dot-ok">Every product is above its reorder level.</span></td></tr>';
 
-  const card = (label, value, note, extra = '') =>
-    `<div class="card kpi-card ${extra}"><div class="card-body">
-       <div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-note">${note}</div>
-     </div></div>`;
-
+  const asOfText = `${asOf.getUTCDate()} ${MON[asOf.getUTCMonth()]} ${asOf.getUTCFullYear()}`;
   $('#view').innerHTML = `
-    ${pageHead('Dashboard', `Sales, stock and purchases from ${esc(period)}.`, '<a class="btn btn-primary" href="#sale">New sale</a>')}
+    ${pageHead('Inventory overview', `All warehouses &bull; data up to ${asOfText}`,
+      `<div class="dash-tools">
+         <label class="visually-hidden" for="days">Period</label>
+         <select class="form-select" id="days">${Object.entries(PERIODS).map(([d, l]) =>
+           `<option value="${d}" ${Number(d) === days ? 'selected' : ''}>${l}</option>`).join('')}</select>
+         <a class="btn btn-primary text-nowrap" href="#products" id="addProduct">+ Add product</a>
+       </div>`)}
     <div class="row g-3 mb-3">
-      <div class="col-6 col-lg-3">${card('Total revenue', inr(kpi.revenue), 'from so_item')}</div>
-      <div class="col-6 col-lg-3">${card('Stock value at cost', inr(kpi.stock_value), 'from v_current_stock')}</div>
-      <div class="col-6 col-lg-3"><a class="kpi-link" href="#low">${card('Low-stock items', kpi.low_stock, 'from v_low_stock', kpi.low_stock ? 'is-alert' : '')}</a></div>
-      <div class="col-6 col-lg-3"><a class="kpi-link" href="#pos">${card('Pending purchase orders', kpi.pending, "status = 'PENDING'", kpi.pending ? 'is-pending' : '')}</a></div>
+      <div class="col-6 col-xl-3"><a class="kpi-link" href="#products">${kpiCard('box', 'Total SKUs', k.skus, `${k.sold_skus} sold in the last ${PERIOD_WORDS[days]}`)}</a></div>
+      <div class="col-6 col-xl-3">${kpiCard('rupee', 'Inventory value', inr(k.stock_value), valueTrend)}</div>
+      <div class="col-6 col-xl-3"><a class="kpi-link" href="#low">${kpiCard('alert', 'Low-stock items', k.low,
+        k.low ? `${k.low_on_order} of ${k.low} already on order` : 'every item above its reorder level', k.low ? 'is-alert' : '')}</a></div>
+      <div class="col-6 col-xl-3"><a class="kpi-link" href="#pos">${kpiCard('clipboard', 'Open purchase orders', k.open_pos, `${inr(k.open_po_value)} awaiting delivery`)}</a></div>
     </div>
+    <div class="row g-3 mb-3">
+      <div class="col-lg-7 col-xl-8"><div class="card h-100"><div class="card-body">
+        <div class="card-head"><h2 class="card-heading">Stock movement</h2>
+          <div class="legend"><span><i style="background:${BLUE}"></i>Stock in ${totalIn}</span><span><i style="background:${BLUE_LIGHT}"></i>Stock out ${totalOut}</span></div></div>
+        <div class="chart-box"><canvas id="moveChart" role="img" aria-label="Bar chart of units into and out of stock, ${PERIODS[days].toLowerCase()}"></canvas></div>
+        <p class="card-source mb-0 mt-2">Units, from <code>stock_movement</code> (purchase orders received in, sales out)</p>
+      </div></div></div>
+      <div class="col-lg-5 col-xl-4"><div class="card h-100"><div class="card-body">
+        <h2 class="card-heading mb-3">Stock by warehouse</h2>
+        <div class="donut-wrap">
+          <div class="donut-box"><canvas id="whChart" role="img" aria-label="Doughnut chart of units in stock per warehouse"></canvas>
+            <div class="donut-centre"><strong>${units.toLocaleString('en-IN')}</strong><span>units in stock</span></div></div>
+          <ul class="donut-legend">${wh.map((w, i) => `<li><i style="background:${WH_COLOURS[i % 4]}"></i><span>${esc(w.name)}</span>
+            <span>${units ? Math.round(100 * w.units / units) : 0}%</span></li>`).join('')}</ul>
+        </div>
+      </div></div></div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-body pb-2"><div class="card-head mb-0"><h2 class="card-heading">Items needing attention</h2>
+        <a class="small" href="#low">Open low-stock page</a></div></div>
+      <div class="table-responsive"><table class="table table-hover attention-table">
+        <thead><tr><th>SKU</th><th>Product</th><th>Preferred supplier</th><th class="num">On hand</th><th class="num">Reorder level</th><th>Status</th></tr></thead>
+        <tbody>${attentionRows}</tbody></table></div>
+    </div>
+    <h2 class="section-title">Sales <span class="text-secondary fw-normal fs-6">${inr(revenue)} in the last 12 months</span></h2>
     <div class="row g-3">
       <div class="col-12"><div class="card"><div class="card-body">
-        <h2 class="card-heading">Monthly revenue and profit</h2><p class="card-source">from view v_monthly_sales</p>
-        <div class="chart-box"><canvas id="monthlyChart" aria-label="Bar chart of revenue per month with a profit line"></canvas></div>
+        <div class="card-head"><h2 class="card-heading">Monthly revenue and profit</h2><span class="card-source m-0">from view v_monthly_sales</span></div>
+        <div class="chart-box"><canvas id="monthlyChart" role="img" aria-label="Bar chart of revenue per month with a profit line"></canvas></div>
       </div></div></div>
       <div class="col-lg-6"><div class="card h-100"><div class="card-body">
-        <h2 class="card-heading">Revenue by category</h2><p class="card-source">so_item joined with product and category</p>
-        <div class="chart-box"><canvas id="categoryChart" aria-label="Bar chart of revenue per category"></canvas></div>
+        <div class="card-head"><h2 class="card-heading">Revenue by category</h2><span class="card-source m-0">so_item, product, category</span></div>
+        <div class="chart-box"><canvas id="categoryChart" role="img" aria-label="Bar chart of revenue per category"></canvas></div>
       </div></div></div>
       <div class="col-lg-6"><div class="card h-100"><div class="card-body">
-        <h2 class="card-heading">Top 5 products by revenue</h2><p class="card-source">from view v_product_sales</p>
-        <div class="chart-box"><canvas id="topChart" aria-label="Bar chart of the 5 products with the most revenue"></canvas></div>
+        <div class="card-head"><h2 class="card-heading">Top 5 products by revenue</h2><span class="card-source m-0">from view v_product_sales</span></div>
+        <div class="chart-box"><canvas id="topChart" role="img" aria-label="Bar chart of the 5 products with the most revenue"></canvas></div>
       </div></div></div>
     </div>
-    ${sqlBox(`SELECT sale_month, revenue, profit FROM v_monthly_sales ORDER BY sale_month;
-SELECT product_name, revenue FROM v_product_sales ORDER BY revenue DESC LIMIT 5;
-SELECT COUNT(*) FROM v_low_stock;`)}`;
+    ${sqlBox(`SELECT DATE(moved_at) AS d,
+       SUM(CASE WHEN movement_type = 'IN'  THEN quantity ELSE 0 END) AS qty_in,
+       SUM(CASE WHEN movement_type = 'OUT' THEN quantity ELSE 0 END) AS qty_out
+FROM stock_movement
+WHERE moved_at >= '${since}' AND ref_type <> 'OPENING'
+GROUP BY DATE(moved_at);
 
-  // 1. bars = revenue per month, line = profit per month
+SELECT w.name, COALESCE(SUM(s.quantity), 0) AS units
+FROM warehouse w LEFT JOIN stock s ON s.warehouse_id = w.warehouse_id
+GROUP BY w.warehouse_id, w.name ORDER BY units DESC;
+
+SELECT sku, product_name, preferred_supplier, total_qty, reorder_level
+FROM v_low_stock ORDER BY total_qty * 1.0 / reorder_level;`)}`;
+
+  $('#days').onchange = e => { dashDays = Number(e.target.value); route(); };
+  $('#addProduct').onclick = () => { openAddForm = true; };
+
+  charts.push(new Chart(document.getElementById('moveChart'), {
+    type: 'bar',
+    data: { labels: moves.map(b => b.label), datasets: [
+      { label: 'Stock in', data: moves.map(b => b.in), backgroundColor: BLUE, ...BAR },
+      { label: 'Stock out', data: moves.map(b => b.out), backgroundColor: BLUE_LIGHT, ...BAR } ] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+               scales: { x: { grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: 'Units' } } } },
+  }));
+  charts.push(new Chart(document.getElementById('whChart'), {
+    type: 'doughnut',
+    data: { labels: wh.map(w => w.name), datasets: [{ data: wh.map(w => w.units), backgroundColor: WH_COLOURS, borderColor: '#fff', borderWidth: 2 }] },
+    options: { cutout: '68%', maintainAspectRatio: false, plugins: { legend: { display: false },
+               tooltip: { callbacks: { label: c => ' ' + c.raw.toLocaleString('en-IN') + ' units' } } } },
+  }));
+  // bars = revenue per month, line = profit per month
   charts.push(new Chart(document.getElementById('monthlyChart'), {
     data: {
       labels: months.map(m => monthLabel(m.sale_month)),
       datasets: [
-        { type: 'bar', label: 'Revenue', data: months.map(m => m.revenue), backgroundColor: INDIGO, order: 2 },
-        { type: 'line', label: 'Profit', data: months.map(m => m.profit), borderColor: INDIGO_LIGHT,
-          backgroundColor: INDIGO_LIGHT, borderWidth: 3, pointRadius: 3, tension: 0.3, order: 1 },
+        { type: 'bar', label: 'Revenue', data: months.map(m => m.revenue), backgroundColor: BLUE, order: 2, ...BAR },
+        { type: 'line', label: 'Profit', data: months.map(m => m.profit), borderColor: NAVY,
+          backgroundColor: NAVY, borderWidth: 2, pointRadius: 3, tension: 0.3, order: 1 },
       ],
     },
     options: { maintainAspectRatio: false,
@@ -323,12 +482,25 @@ SELECT COUNT(*) FROM v_low_stock;`)}`;
                plugins: { legend: { position: 'top', align: 'end' },
                           tooltip: { callbacks: { label: c => c.dataset.label + ': ' + inr(c.raw) } } } },
   }));
-
-  // 2. revenue per category with its share of the total; 3. top 5 products with the amount
   const total = cats.reduce((sum, c) => sum + c.revenue, 0);
   charts.push(horizontalBars('categoryChart', cats.map(c => [c.category, (100 * c.revenue / total).toFixed(1) + '%']), cats.map(c => c.revenue)));
   charts.push(horizontalBars('topChart', top.map(t => [t.product_name, inr(t.revenue)]), top.map(t => t.revenue)));
 };
+
+// top bar: search box -> products page; bell -> number of low-stock items
+let navSearchText = null;
+$('#navSearch').onsubmit = e => {
+  e.preventDefault();
+  navSearchText = $('#navQ').value.trim();
+  if (location.hash === '#products') route(); else location.hash = '#products';
+};
+function updateBell() {
+  const n = one('SELECT COUNT(*) AS n FROM v_low_stock').n;
+  $('#bellCount').hidden = !n;
+  $('#bellCount').textContent = n;
+  $('#bell').setAttribute('aria-label', `${n} low-stock items`);
+  $('#bell').title = `${n} low-stock items`;
+}
 
 // ---------- 2. products (add / edit / delete) ----------
 pages.products = (search = '') => {
@@ -369,6 +541,7 @@ ORDER BY p.product_id`;
     ${sqlBox(sql)}`;
 
   $('#search').onsubmit = e => { e.preventDefault(); pages.products($('#q').value.trim()); };
+  if (openAddForm) { openAddForm = false; productForm(); }
   $('#add').onclick = () => productForm();
   if ($('#clear')) $('#clear').onclick = () => pages.products();
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => productForm(Number(b.dataset.edit)));
@@ -993,7 +1166,15 @@ function route() {
   });
   bootstrap.Collapse.getInstance($('#nav'))?.hide();   // close the phone menu after choosing a page
   $('#flash').innerHTML = '';
-  pages[page]();
+  if (page === 'products' && navSearchText !== null) {      // search typed in the top bar
+    const text = navSearchText;
+    navSearchText = null;
+    $('#navQ').value = '';
+    pages.products(text);
+  } else {
+    pages[page]();
+  }
+  updateBell();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);

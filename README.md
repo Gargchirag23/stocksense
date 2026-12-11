@@ -101,7 +101,7 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 
 | Page | URL | DBMS concept shown |
 |---|---|---|
-| Dashboard | `/` | Aggregates, views `v_monthly_sales`, `v_current_stock`, `v_low_stock`, `v_product_sales` |
+| Dashboard | `/` | Inventory overview: KPI cards, stock in vs out from `stock_movement` (CASE + GROUP BY), stock per warehouse (LEFT JOIN), items from `v_low_stock`, then the sales charts from `v_monthly_sales` and `v_product_sales` |
 | Products | `/products` | CRUD: INSERT / SELECT with LIKE search / UPDATE / DELETE; UNIQUE, CHECK and FK errors shown neatly |
 | New Sale | `/sales/new` | `CALL place_sales_order()`, TRANSACTION + ROLLBACK, triggers (stock check with SIGNAL, stock reduce, audit log) |
 | Purchase Orders | `/purchase-orders` | `CALL receive_purchase_order()`, AFTER UPDATE trigger adds stock |
@@ -113,7 +113,7 @@ Open **<http://127.0.0.1:5000>** in your browser. (Press `Ctrl+C` to stop.) Next
 **Before the viva:** put your team's names, USNs and guide's name in `PROJECT` at the top of `app.py` (and the same in `web/index.html`). They appear in the footer and on the About page.
 
 ### Demo script for the viva (5 minutes)
-1. **Dashboard:** walk through the KPI cards and the December peak in the chart.
+1. **Dashboard:** walk through the KPI cards, switch the period (30 days, 90 days, 12 months), show the low-stock items, then the December sales peak.
 2. **New Sale:** order 25 × *Zari Thread Gold* from Mysuru. Point out the red *"Insufficient stock"* message (trigger + SIGNAL), and that nothing was saved (ROLLBACK).
 3. Order 2 × *Cotton Crew Socks Navy*. It succeeds, and the "Latest stock movements" panel shows the trigger's OUT row.
 4. **Purchase Orders → Pending → Mark Received.** The flash message shows the stock added by the trigger, and the Low Stock count drops.

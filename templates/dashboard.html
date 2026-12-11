@@ -1,71 +1,160 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Inventory overview{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Dashboard</h1>
-    <p>Sales, stock and purchases from {{ period }}.</p>
+    <h1>Inventory overview</h1>
+    <p>All warehouses &bull; data up to {{ as_of.strftime('%d %b %Y') }}</p>
   </div>
-  <a class="btn btn-primary" href="{{ url_for('sales_new') }}">New sale</a>
+  <form class="dash-tools" method="get">
+    <label class="visually-hidden" for="days">Period</label>
+    <select class="form-select" id="days" name="days" onchange="this.form.submit()">
+      {% for d, label in periods.items() %}<option value="{{ d }}" {{ 'selected' if d == days }}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn btn-outline-primary">Show</button></noscript>
+    <a class="btn btn-primary text-nowrap" href="{{ url_for('product_new') }}">+ Add product</a>
+  </form>
 </div>
+
+{% set period_words = {30: '30 days', 90: '90 days', 365: '12 months'}[days] %}
 
 {# ---------- 4 KPI cards ---------- #}
 <div class="row g-3 mb-3">
-  <div class="col-6 col-lg-3">
+  <div class="col-6 col-xl-3">
+    <a class="kpi-link" href="{{ url_for('products') }}">
     <div class="card kpi-card"><div class="card-body">
-      <div class="kpi-label">Total revenue</div>
-      <div class="kpi-value">₹{{ kpi.revenue | inr0 }}</div>
-      <div class="kpi-note">from so_item</div>
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg></span>
+        <span class="kpi-label">Total SKUs</span>
+      </div>
+      <div class="kpi-value">{{ kpi.skus }}</div>
+      <div class="kpi-trend">{{ kpi.sold_skus }} sold in the last {{ period_words }}</div>
     </div></div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="card kpi-card"><div class="card-body">
-      <div class="kpi-label">Stock value at cost</div>
-      <div class="kpi-value">₹{{ kpi.stock_value | inr0 }}</div>
-      <div class="kpi-note">from v_current_stock</div>
-    </div></div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <a class="kpi-link" href="{{ url_for('low_stock') }}">
-      <div class="card kpi-card {{ 'is-alert' if kpi.low_stock }}"><div class="card-body">
-        <div class="kpi-label">Low-stock items</div>
-        <div class="kpi-value">{{ kpi.low_stock }}</div>
-        <div class="kpi-note">from v_low_stock</div>
-      </div></div>
     </a>
   </div>
-  <div class="col-6 col-lg-3">
+  <div class="col-6 col-xl-3">
+    <div class="card kpi-card"><div class="card-body">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 5h10M7 9h10M10 5c3 0 5 1.6 5 4s-2 4-5 4H7l7 6"/></svg></span>
+        <span class="kpi-label">Inventory value</span>
+      </div>
+      <div class="kpi-value">₹{{ kpi.stock_value | inr0 }}</div>
+      <div class="kpi-trend">
+        {% if kpi.value_pct is not none %}
+          <span class="{{ 'up' if kpi.value_pct >= 0 else 'down' }}">{{ '▲' if kpi.value_pct >= 0 else '▼' }} {{ '%+.1f' % kpi.value_pct }}%</span>
+          vs {{ period_words }} ago
+        {% else %}at cost price{% endif %}
+      </div>
+    </div></div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a class="kpi-link" href="{{ url_for('low_stock') }}">
+    <div class="card kpi-card {{ 'is-alert' if kpi.low }}"><div class="card-body">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></svg></span>
+        <span class="kpi-label">Low-stock items</span>
+      </div>
+      <div class="kpi-value">{{ kpi.low }}</div>
+      <div class="kpi-trend">{% if kpi.low %}{{ kpi.low_on_order }} of {{ kpi.low }} already on order{% else %}every item above its reorder level{% endif %}</div>
+    </div></div>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
     <a class="kpi-link" href="{{ url_for('purchase_orders', status='PENDING') }}">
-      <div class="card kpi-card {{ 'is-pending' if kpi.pending_pos }}"><div class="card-body">
-        <div class="kpi-label">Pending purchase orders</div>
-        <div class="kpi-value">{{ kpi.pending_pos }}</div>
-        <div class="kpi-note">status = 'PENDING'</div>
-      </div></div>
+    <div class="card kpi-card"><div class="card-body">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span>
+        <span class="kpi-label">Open purchase orders</span>
+      </div>
+      <div class="kpi-value">{{ kpi.open_pos }}</div>
+      <div class="kpi-trend">₹{{ kpi.open_po_value | inr0 }} awaiting delivery</div>
+    </div></div>
     </a>
   </div>
 </div>
 
-{# ---------- 3 charts ---------- #}
+{# ---------- stock movement + stock by warehouse ---------- #}
+<div class="row g-3 mb-3">
+  <div class="col-lg-7 col-xl-8">
+    <div class="card h-100"><div class="card-body">
+      <div class="card-head">
+        <h2 class="card-heading">Stock movement</h2>
+        <div class="legend"><span><i style="background:#2563eb"></i>Stock in {{ move_totals[0] }}</span><span><i style="background:#93c5fd"></i>Stock out {{ move_totals[1] }}</span></div>
+      </div>
+      <div class="chart-box"><canvas id="moveChart" role="img" aria-label="Bar chart of units into and out of stock, {{ periods[days] | lower }}"></canvas></div>
+      <p class="card-source mb-0 mt-2">Units, from <code>stock_movement</code> (purchase orders received in, sales out)</p>
+    </div></div>
+  </div>
+  <div class="col-lg-5 col-xl-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="card-heading mb-3">Stock by warehouse</h2>
+      {% set total_units = charts.wh_units | sum %}
+      <div class="donut-wrap">
+        <div class="donut-box">
+          <canvas id="whChart" role="img" aria-label="Doughnut chart of units in stock per warehouse"></canvas>
+          <div class="donut-centre"><strong>{{ '{:,}'.format(total_units) }}</strong><span>units in stock</span></div>
+        </div>
+        <ul class="donut-legend">
+          {% set colours = ['#2563eb', '#60a5fa', '#bfdbfe', '#1e3a8a'] %}
+          {% for w in warehouses %}
+            <li><i style="background:{{ colours[loop.index0 % 4] }}"></i><span>{{ w.name }}</span>
+                <span>{{ (100 * w.units / total_units) | round | int if total_units else 0 }}%</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+{# ---------- items needing attention ---------- #}
+<div class="card mb-3">
+  <div class="card-body pb-2">
+    <div class="card-head mb-0">
+      <h2 class="card-heading">Items needing attention</h2>
+      <a class="small" href="{{ url_for('low_stock') }}">Open low-stock page</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+  <table class="table table-hover attention-table">
+    <thead><tr><th>SKU</th><th>Product</th><th>Preferred supplier</th><th class="num">On hand</th><th class="num">Reorder level</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for i in attention %}
+      <tr>
+        <td><code>{{ i.sku }}</code></td>
+        <td>{{ i.product_name }}</td>
+        <td>{{ i.preferred_supplier or '-' }}</td>
+        <td class="num">{{ i.total_qty }}</td>
+        <td class="num">{{ i.reorder_level }}</td>
+        <td>{% if i.total_qty == 0 %}<span class="dot-status dot-out">Out of stock</span>{% else %}<span class="dot-status dot-low">Low</span>{% endif %}
+            {% if i.pending_po_count %}<span class="on-order">on order</span>{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty-state"><span class="dot-status dot-ok">Every product is above its reorder level.</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{# ---------- sales ---------- #}
+<h2 class="section-title">Sales <span class="text-secondary fw-normal fs-6">₹{{ revenue | inr0 }} in the last 12 months</span></h2>
 <div class="row g-3">
   <div class="col-12">
     <div class="card"><div class="card-body">
-      <h2 class="card-heading">Monthly revenue and profit</h2>
-      <p class="card-source">from view v_monthly_sales</p>
-      <div class="chart-box"><canvas id="monthlyChart" aria-label="Bar chart of revenue per month with a profit line"></canvas></div>
+      <div class="card-head"><h2 class="card-heading">Monthly revenue and profit</h2><span class="card-source m-0">from view v_monthly_sales</span></div>
+      <div class="chart-box"><canvas id="monthlyChart" role="img" aria-label="Bar chart of revenue per month with a profit line"></canvas></div>
     </div></div>
   </div>
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
-      <h2 class="card-heading">Revenue by category</h2>
-      <p class="card-source">so_item joined with product and category</p>
-      <div class="chart-box"><canvas id="categoryChart" aria-label="Bar chart of revenue per category"></canvas></div>
+      <div class="card-head"><h2 class="card-heading">Revenue by category</h2><span class="card-source m-0">so_item, product, category</span></div>
+      <div class="chart-box"><canvas id="categoryChart" role="img" aria-label="Bar chart of revenue per category"></canvas></div>
     </div></div>
   </div>
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
-      <h2 class="card-heading">Top 5 products by revenue</h2>
-      <p class="card-source">from view v_product_sales</p>
-      <div class="chart-box"><canvas id="topChart" aria-label="Bar chart of the 5 products with the most revenue"></canvas></div>
+      <div class="card-head"><h2 class="card-heading">Top 5 products by revenue</h2><span class="card-source m-0">from view v_product_sales</span></div>
+      <div class="chart-box"><canvas id="topChart" role="img" aria-label="Bar chart of the 5 products with the most revenue"></canvas></div>
     </div></div>
   </div>
 </div>
@@ -79,20 +168,39 @@
   const rupees = v => '₹' + Math.round(v).toLocaleString('en-IN');
   const lakhs = v => v === 0 ? '₹0' : '₹' + (v / 100000).toFixed(1) + 'L';    // 150000 -> ₹1.5L
 
-  // same look for every chart: one indigo, grey text
-  const INDIGO = '#283593', INDIGO_LIGHT = '#7986cb';
+  const BLUE = '#2563eb', BLUE_LIGHT = '#93c5fd';
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-  Chart.defaults.color = '#5f6b7a';
-  Chart.defaults.borderColor = '#e1e4ea';
+  Chart.defaults.color = '#5b6b80';
+  Chart.defaults.borderColor = '#e2e8f0';
+  const bar = { borderRadius: 4, maxBarThickness: 34 };
 
-  // 1. bars = revenue per month, line = profit per month
+  // stock in vs stock out per week (or month)
+  new Chart(document.getElementById('moveChart'), {
+    type: 'bar',
+    data: { labels: data.move_labels, datasets: [
+      { label: 'Stock in', data: data.move_in, backgroundColor: BLUE, ...bar },
+      { label: 'Stock out', data: data.move_out, backgroundColor: BLUE_LIGHT, ...bar } ] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+               scales: { x: { grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: 'Units' } } } }
+  });
+
+  // units per warehouse
+  new Chart(document.getElementById('whChart'), {
+    type: 'doughnut',
+    data: { labels: data.wh_labels, datasets: [{ data: data.wh_units, borderColor: '#fff', borderWidth: 2,
+             backgroundColor: ['#2563eb', '#60a5fa', '#bfdbfe', '#1e3a8a'] }] },
+    options: { cutout: '68%', maintainAspectRatio: false, plugins: { legend: { display: false },
+               tooltip: { callbacks: { label: c => ' ' + c.raw.toLocaleString('en-IN') + ' units' } } } }
+  });
+
+  // bars = revenue per month, line = profit per month
   new Chart(document.getElementById('monthlyChart'), {
     data: {
       labels: data.months,
       datasets: [
-        { type: 'bar',  label: 'Revenue', data: data.month_revenue, backgroundColor: INDIGO, order: 2 },
-        { type: 'line', label: 'Profit',  data: data.month_profit,  borderColor: INDIGO_LIGHT,
-          backgroundColor: INDIGO_LIGHT, borderWidth: 3, pointRadius: 3, tension: 0.3, order: 1 }   // lower order = on top
+        { type: 'bar',  label: 'Revenue', data: data.month_revenue, backgroundColor: BLUE, order: 2, ...bar },
+        { type: 'line', label: 'Profit',  data: data.month_profit,  borderColor: '#1e3a8a',
+          backgroundColor: '#1e3a8a', borderWidth: 2, pointRadius: 3, tension: 0.3, order: 1 }
       ]
     },
     options: {
@@ -103,25 +211,16 @@
     }
   });
 
-  // 2. revenue per category, biggest first, with its share of the total in the label
+  // revenue per category (with its share) and the top 5 products (with the amount)
   const catTotal = data.cat_values.reduce((a, b) => a + b, 0);
-  new Chart(document.getElementById('categoryChart'), {
+  const hbar = (id, labels, values) => new Chart(document.getElementById(id), {
     type: 'bar',
-    data: { labels: data.cat_labels.map((l, i) => [l, (100 * data.cat_values[i] / catTotal).toFixed(1) + '%']),
-            datasets: [{ label: 'Revenue', data: data.cat_values, backgroundColor: INDIGO }] },
+    data: { labels, datasets: [{ label: 'Revenue', data: values, backgroundColor: BLUE, ...bar }] },
     options: { indexAxis: 'y', maintainAspectRatio: false,
                plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => rupees(c.raw) } } },
                scales: { x: { ticks: { callback: lakhs } }, y: { grid: { display: false } } } }
   });
-
-  // 3. top 5 products, with the amount in the label
-  new Chart(document.getElementById('topChart'), {
-    type: 'bar',
-    data: { labels: data.top_labels.map((l, i) => [l, rupees(data.top_values[i])]),
-            datasets: [{ label: 'Revenue', data: data.top_values, backgroundColor: INDIGO }] },
-    options: { indexAxis: 'y', maintainAspectRatio: false,
-               plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => rupees(c.raw) } } },
-               scales: { x: { ticks: { callback: lakhs } }, y: { grid: { display: false } } } }
-  });
+  hbar('categoryChart', data.cat_labels.map((l, i) => [l, (100 * data.cat_values[i] / catTotal).toFixed(1) + '%']), data.cat_values);
+  hbar('topChart', data.top_labels.map((l, i) => [l, rupees(data.top_values[i])]), data.top_values);
 </script>
 {% endblock %}

@@ -2,7 +2,8 @@
 app.py - StockSense web application (Flask)
 
 Pages
-    /                         Dashboard   - KPI cards + 3 charts
+    /                         Dashboard   - inventory overview: KPIs, stock in/out, stock by warehouse,
+                                            items needing attention, then the sales charts
     /products                 Products    - list + search, add / edit / delete (CRUD)
     /sales/new                New Sale    - calls stored procedure place_sales_order
     /purchase-orders          POs         - list + "Mark Received" (fires trigger)
@@ -16,7 +17,7 @@ Run with:  flask run      (or: python app.py)
 """
 import json
 import os
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import mysql.connector
 from flask import Flask, flash, redirect, render_template, request, url_for
@@ -52,8 +53,12 @@ TABLES = ["category", "product", "supplier", "product_supplier", "warehouse", "s
 
 @app.context_processor
 def add_project():
-    """Makes `project` available in every template (used by the footer)."""
-    return {"project": PROJECT}
+    """Makes `project` (footer) and the low-stock count (bell in the top bar) available in every template."""
+    try:
+        low = query_one("SELECT COUNT(*) AS n FROM v_low_stock")["n"]
+    except mysql.connector.Error:
+        low = None                     # database down: the page itself shows the error
+    return {"project": PROJECT, "low_stock_count": low}
 
 
 # ---------------------------------------------------------------- helpers
@@ -104,14 +109,109 @@ def db_error_message(err):
 
 
 # ---------------------------------------------------------------- 1. dashboard
+PERIODS = {30: "Last 30 days", 90: "Last 90 days", 365: "Last 12 months"}
+
+
+def short_range(first, last):
+    """date, date -> '10-16 Nov' or '28 Oct-3 Nov'"""
+    if first.month == last.month:
+        return f"{first.day}-{last.day} {last:%b}"
+    return f"{first.day} {first:%b}-{last.day} {last:%b}"
+
+
+def movement_buckets(daily, as_of, days):
+    """Daily IN/OUT totals -> chart buckets: weeks (ending on as_of) for 30/90 days, months for 12 months."""
+    if days == 365:
+        months = []
+        y, m = as_of.year, as_of.month
+        for _ in range(12):
+            months.insert(0, (y, m))
+            y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+        buckets = [{"label": date(y, m, 1).strftime("%b %y"), "in": 0, "out": 0, "key": (y, m)} for y, m in months]
+        find = {b["key"]: b for b in buckets}
+        for d, qty_in, qty_out in daily:
+            b = find.get((d.year, d.month))
+            if b:
+                b["in"] += qty_in
+                b["out"] += qty_out
+    else:
+        buckets = []
+        end = as_of
+        start_of_period = as_of - timedelta(days=days - 1)
+        while end >= start_of_period:
+            first = max(end - timedelta(days=6), start_of_period)
+            buckets.insert(0, {"label": short_range(first, end), "in": 0, "out": 0, "first": first, "last": end})
+            end = first - timedelta(days=1)
+        for d, qty_in, qty_out in daily:
+            for b in buckets:
+                if b["first"] <= d <= b["last"]:
+                    b["in"] += qty_in
+                    b["out"] += qty_out
+                    break
+    return [{"label": b["label"], "in": b["in"], "out": b["out"]} for b in buckets]
+
+
+def as_date(value):
+    return value if isinstance(value, date) and not isinstance(value, datetime) else \
+        (value.date() if isinstance(value, datetime) else datetime.strptime(str(value)[:10], "%Y-%m-%d").date())
+
+
 @app.route("/")
 def dashboard():
-    kpi = {
-        "revenue": query_one("SELECT COALESCE(SUM(quantity * unit_price), 0) AS v FROM so_item")["v"],
-        "stock_value": query_one("SELECT COALESCE(SUM(stock_value), 0) AS v FROM v_current_stock")["v"],
-        "low_stock": query_one("SELECT COUNT(*) AS v FROM v_low_stock")["v"],
-        "pending_pos": query_one("SELECT COUNT(*) AS v FROM purchase_order WHERE status = 'PENDING'")["v"],
-    }
+    days = request.args.get("days", 30, type=int)
+    days = days if days in PERIODS else 30
+
+    # "today" for the figures = the last day with any stock movement (the sample data ends in Nov 2026)
+    last = query_one("SELECT MAX(moved_at) AS d FROM stock_movement")["d"]
+    as_of = as_date(last) if last else date.today()
+    since = as_of - timedelta(days=days - 1)
+    if days == 365:
+        since = date(as_of.year - 1 + (as_of.month == 12), as_of.month % 12 + 1, 1)   # first day, 11 months back
+
+    # ---- 4 KPI cards
+    skus = query_one("SELECT COUNT(*) AS n FROM product WHERE is_active = 1")["n"]
+    sold_skus = query_one("""
+        SELECT COUNT(DISTINCT si.product_id) AS n
+        FROM so_item si JOIN sales_order so ON so.so_id = si.so_id
+        WHERE so.order_date >= %s""", (since,))["n"]
+    stock_value = float(query_one("SELECT COALESCE(SUM(stock_value), 0) AS v FROM v_current_stock")["v"])
+    # value change in the period = (units in - units out) x cost price, from the movement log
+    net_change = float(query_one("""
+        SELECT COALESCE(SUM(CASE WHEN m.movement_type = 'IN' THEN m.quantity ELSE -m.quantity END * p.cost_price), 0) AS v
+        FROM stock_movement m JOIN product p ON p.product_id = m.product_id
+        WHERE m.moved_at >= %s AND m.ref_type <> 'OPENING'""", (since,))["v"])
+    value_before = stock_value - net_change
+    value_pct = (100 * net_change / value_before) if value_before else None
+    low = query_one("""SELECT COUNT(*) AS n, COALESCE(SUM(pending_po_count > 0), 0) AS on_order
+                       FROM v_low_stock""")
+    open_pos = query_one("""
+        SELECT COUNT(DISTINCT po.po_id) AS n, COALESCE(SUM(pi.quantity * pi.unit_cost), 0) AS value
+        FROM purchase_order po LEFT JOIN po_item pi ON pi.po_id = po.po_id
+        WHERE po.status = 'PENDING'""")
+    kpi = {"skus": skus, "sold_skus": sold_skus, "stock_value": stock_value, "value_pct": value_pct,
+           "low": low["n"], "low_on_order": int(low["on_order"]), "open_pos": open_pos["n"],
+           "open_po_value": float(open_pos["value"])}
+
+    # ---- stock in vs stock out, and stock by warehouse
+    daily = query("""
+        SELECT DATE(moved_at) AS d,
+               SUM(CASE WHEN movement_type = 'IN'  THEN quantity ELSE 0 END) AS qty_in,
+               SUM(CASE WHEN movement_type = 'OUT' THEN quantity ELSE 0 END) AS qty_out
+        FROM stock_movement
+        WHERE moved_at >= %s AND ref_type <> 'OPENING'
+        GROUP BY DATE(moved_at)""", (since,))
+    movement = movement_buckets([(as_date(r["d"]), int(r["qty_in"]), int(r["qty_out"])) for r in daily], as_of, days)
+    warehouses = query("""
+        SELECT w.name, COALESCE(SUM(s.quantity), 0) AS units
+        FROM warehouse w LEFT JOIN stock s ON s.warehouse_id = w.warehouse_id
+        GROUP BY w.warehouse_id, w.name
+        ORDER BY units DESC""")
+    attention = query("""
+        SELECT sku, product_name, preferred_supplier, total_qty, reorder_level, pending_po_count
+        FROM v_low_stock
+        ORDER BY total_qty / NULLIF(reorder_level, 0)""")
+
+    # ---- sales section (the charts from the old dashboard)
     monthly = query("SELECT sale_month, revenue, profit FROM v_monthly_sales ORDER BY sale_month")
     by_category = query("""
         SELECT c.name AS category, SUM(si.quantity * si.unit_price) AS revenue
@@ -124,6 +224,11 @@ def dashboard():
 
     # Chart.js needs plain lists of labels and numbers
     charts = {
+        "move_labels": [b["label"] for b in movement],
+        "move_in": [b["in"] for b in movement],
+        "move_out": [b["out"] for b in movement],
+        "wh_labels": [r["name"] for r in warehouses],
+        "wh_units": [int(r["units"]) for r in warehouses],
         "months": [month_label(r["sale_month"]) for r in monthly],
         "month_revenue": [float(r["revenue"]) for r in monthly],
         "month_profit": [float(r["profit"]) for r in monthly],
@@ -132,13 +237,10 @@ def dashboard():
         "top_labels": [r["product_name"] for r in top5],
         "top_values": [float(r["revenue"]) for r in top5],
     }
-    # "Dec 2025 to Nov 2026" for the page header
-    period = ""
-    if monthly:
-        first = datetime.strptime(monthly[0]["sale_month"], "%Y-%m").strftime("%b %Y")
-        last = datetime.strptime(monthly[-1]["sale_month"], "%Y-%m").strftime("%b %Y")
-        period = f"{first} to {last}"
-    return render_template("dashboard.html", kpi=kpi, charts=charts, period=period)
+    revenue = sum(charts["month_revenue"])
+    return render_template("dashboard.html", kpi=kpi, charts=charts, days=days, periods=PERIODS,
+                           as_of=as_of, warehouses=warehouses, attention=attention, revenue=revenue,
+                           move_totals=(sum(charts["move_in"]), sum(charts["move_out"])))
 
 
 # ---------------------------------------------------------------- 2. products (CRUD)
