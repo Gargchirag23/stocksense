@@ -36,7 +36,7 @@
                  href="{{ url_for(endpoint) }}">{{ label }}</a>
             </li>
           {% endfor %}
-          {% set analysis = [('reports', 'Reports', '12 SQL queries with their results'),
+          {% set analysis = [('reports', 'Reports', '20 SQL queries with their results'),
                              ('insights', 'Insights', '8 business charts drawn with Python')] %}
           {% set in_analysis = request.endpoint in ['reports', 'insights'] %}
           <li class="nav-item dropdown">

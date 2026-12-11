@@ -37,7 +37,7 @@ PROJECT = {
     "department": "Dept. of CSE",
     "college": "BMS College of Engineering",
     "year": "2026-27",
-    "guide": "Antara Roy, Associate Professor, Dept. of CSE",
+    "guide": "Antara Roy Choudhury, Associate Professor, Dept. of CSE",
     "team": [
         {"name": "Chirag Garg", "usn": "1BF25CS067", "role": "ER model and normalization"},
         {"name": "Ayush Das Kathbaniya", "usn": "1BF25CS058", "role": "Schema, views and queries"},
